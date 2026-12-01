@@ -122,7 +122,7 @@
     if (v.big) {
       var th = $('[data-thumb="' + v.big + '"]', box);
       if (th) th.click();
-      else { var ci = $('.card__img img', box); if (ci) { ci.removeAttribute('srcset'); ci.src = '/img/' + v.big + '-sm.webp'; ci.classList.toggle('contain', !!v.bg); ci.parentNode.style.background = v.bg; } }
+      else { var ci = $('.card__img img', box); if (ci) { ci.removeAttribute('srcset'); ci.src = '/img/' + v.big + '-sm.webp'; ci.className = v.fit; ci.parentNode.style.background = v.bg; } }
     }
     paintPrices(box);
     track('select_item', { item_id: v.sku, item_name: v.n, item_variant: v.l });
@@ -130,7 +130,7 @@
   $$('[data-thumb]').forEach(function (b) {
     b.addEventListener('click', function () {
       var main = $('.gal__main img'); main.classList.add('swap');
-      setTimeout(function () { main.removeAttribute('srcset'); main.src = '/img/' + b.dataset.thumb + '.webp'; main.classList.toggle('contain', b.dataset.contain === 'true'); main.parentNode.style.background = b.dataset.bg || ''; main.onload = function () { main.classList.remove('swap'); }; }, 220);
+      setTimeout(function () { main.removeAttribute('srcset'); main.src = '/img/' + b.dataset.thumb + '.webp'; main.className = 'swap ' + (b.dataset.fit || ''); main.parentNode.style.background = b.dataset.bg || ''; main.onload = function () { main.classList.remove('swap'); }; }, 220);
       $$('[data-thumb]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     });
   });
