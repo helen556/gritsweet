@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const legal = (name, lang) => readFileSync(join(here, 'legal', `${name}.${lang}.html`), 'utf8');
 
 export function buildPages(c) {
-  const { lang, t, u, L, img, pimg, money, esc, site } = c;
+  const { lang, t, u, L, img, pimg, money, esc, site, cur } = c;
   const T = (uk, en) => (lang === 'uk' ? uk : en);
 
   const crumbs = (items) => `<nav aria-label="${t.a11y.crumbs}"><ol class="crumbs"><li><a href="${u('/')}">${t.nav.home}</a></li>${items.map(([n, h]) => `<li>${h ? `<a href="${u(h)}">${n}</a>` : `<span aria-current="page">${n}</span>`}</li>`).join('')}</ol></nav>`;
@@ -175,6 +175,7 @@ ${ukraineBlock()}
         <label><span class="sr">${t.c.volFilter}</span><select class="sel" data-f-vol><option value="">${t.c.volFilter}: ${t.c.anyVol.toLowerCase()}</option><option value="stick">${t.c.vStick}</option><option value="small">${t.c.vSmall}</option><option value="mid">${t.c.vMid}</option><option value="large">${t.c.vLarge}</option></select></label>
         <label><span class="sr">${t.c.sort}</span><select class="sel" data-f-sort><option value="">${t.c.sort}: ${t.c.sortDef.toLowerCase()}</option><option value="asc">${t.c.sortAsc}</option><option value="desc">${t.c.sortDesc}</option></select></label>
         <label class="check"><input type="checkbox" data-f-stock> ${t.c.onlyStock}</label>
+        ${cur()}
       </div>
     </div>
     <div class="cards" id="cards">${products.map(card).join('')}</div>
@@ -227,7 +228,7 @@ ${ukraineBlock()}
         <p class="meta" style="margin-bottom:8px">${p.isSticks ? t.c.choose : t.c.volume}</p>
         <div class="vols" role="group" aria-label="${p.isSticks ? t.c.choose : t.c.volume}">${vs.map((v) => `<button type="button" class="vol" data-v="${v.id}" aria-pressed="${v.id === d.id}">${L(v.label)}</button>`).join('')}</div>
       </div>
-      <div class="pd__price"><div data-price-slot>${priceHtml(d)}</div><div data-stock-slot>${stockHtml(d)}</div></div>
+      <div class="pd__price"><div data-price-slot>${priceHtml(d)}</div>${cur()}<div data-stock-slot>${stockHtml(d)}</div></div>
       <p class="meta">${t.c.sku}: <span data-sku-slot>${d.sku}</span></p>
       <div class="buyrow">
         <div class="qty"><button type="button" data-q="-1" aria-label="${t.js.less}">−</button><input type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="${t.c.qty}" data-qty><button type="button" data-q="1" aria-label="${t.js.more}">+</button></div>
@@ -588,7 +589,7 @@ ${ukraineBlock()}
 <section class="sec--tight" style="padding-top:0"><div class="wrap co">
   <div id="cart-lines" aria-live="polite"></div>
   <aside class="sum" id="cart-sum" hidden>
-    <h2>${T('Разом', 'Summary')}</h2>
+    <div class="sum__h"><h2>${T('Разом', 'Summary')}</h2>${cur()}</div>
     <dl><div><dt>${t.js.items}</dt><dd data-sum-items></dd></div><div><dt>${t.js.delivery}</dt><dd>${t.js.deliveryVal}</dd></div><div class="total"><dt>${t.js.total}</dt><dd data-sum-total></dd></div></dl>
     <small data-sum-cur></small>
     <small>${T('Доставка оплачується окремо перевізнику під час отримання.', 'Delivery is paid separately to the carrier on collection.')}</small>
@@ -643,7 +644,7 @@ ${ukraineBlock()}
     <p class="alert" id="co-err" role="alert" hidden></p>
   </form>
   <aside class="sum" id="co-sum">
-    <h2>${T('Ваше замовлення', 'Your order')}</h2>
+    <div class="sum__h"><h2>${T('Ваше замовлення', 'Your order')}</h2>${cur()}</div>
     <ul class="mini" id="co-items"></ul>
     <dl><div><dt>${t.js.items}</dt><dd data-sum-items></dd></div><div><dt>${t.js.delivery}</dt><dd>${t.js.deliveryVal}</dd></div><div><dt>${t.js.st.method}</dt><dd data-sum-method></dd></div><div class="total"><dt>${t.js.totalUah}</dt><dd data-sum-total-uah></dd></div></dl>
     <small data-sum-cur></small>

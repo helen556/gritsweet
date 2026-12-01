@@ -26,7 +26,9 @@ function ctxFor(lang) {
   };
   const pimg = (name) => (name === 'sticks' ? `sticks-${lang}` : name);
   const money = (n) => (lang === 'uk' ? `${n.toLocaleString('uk-UA')} грн` : `UAH ${n.toLocaleString('en-US')}`);
-  return { lang, t, u, L, img, pimg, money, esc, site, products, dims };
+  const CUR = [['UAH', '₴', lang === 'uk' ? 'Гривня' : 'Hryvnia'], ['USD', '$', lang === 'uk' ? 'Долар США' : 'US dollar'], ['EUR', '€', lang === 'uk' ? 'Євро' : 'Euro']];
+  const cur = (cls = 'curx') => `<div class="${cls}" role="group" aria-label="${t.a11y.currency}">${CUR.map(([x, sym, name]) => `<button type="button" data-cur="${x}" aria-pressed="${x === 'UAH'}" aria-label="${name}" title="${name}">${sym}</button>`).join('')}</div>`;
+  return { lang, t, u, L, img, pimg, money, esc, site, products, dims, cur };
 }
 
 function layout(c, p) {
@@ -40,7 +42,7 @@ function layout(c, p) {
   ];
   const navHtml = nav.map(([h, n]) => `<a href="${u(h)}"${p.path === h || (h !== '/' && p.path.startsWith(h)) ? ' aria-current="page"' : ''}>${n}</a>`).join('');
   const langSeg = `<div class="seg seg--lang" role="group" aria-label="${t.a11y.lang}"><a href="${pathUk}" hreflang="uk" data-lang="uk"${lang === 'uk' ? ' aria-current="true"' : ''}>UA</a><a href="${pathEn}" hreflang="en" data-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>EN</a></div>`;
-  const curSeg = `<div class="seg seg--cur" role="group" aria-label="${t.a11y.currency}">${['UAH', 'USD', 'EUR'].map((x) => `<button type="button" data-cur="${x}" aria-pressed="${x === 'UAH'}">${x}</button>`).join('')}</div>`;
+  const curSeg = c.cur('seg seg--cur');
   const org = {
     '@context': 'https://schema.org', '@type': 'Organization', name: 'VINOR', legalName: L(site.companyFull), url: site.origin,
     email: site.email, telephone: site.phoneHref, taxID: site.edrpou,
