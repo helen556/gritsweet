@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { products, categories, oilNames, processingNames, publishedVariants, productCategories, isPurchasable, TU, IMAGE_BG } from './catalog.mjs';
+import { products, categories, oilNames, processingNames, publishedVariants, productCategories, isPurchasable, TU, IMAGE_BG, imageFit } from './catalog.mjs';
 import { seeds } from './seeds.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +30,7 @@ export function buildPages(c) {
     const min = Math.min(...vs.filter(isPurchasable).map((v) => v.price), Infinity);
     const image = pimg(d.img || p.images[0]);
     return `<article class="card rv" data-card data-cats="${productCategories(p).join(' ')}" data-oil="${p.oil}" data-min="${isFinite(min) ? min : ''}" data-vols="${vs.map((v) => v.volMl).join(' ')}" data-buyable="${vs.some(isPurchasable)}">
-  <a class="card__img" href="${u('/catalog/' + p.slug + '/')}" tabindex="-1" aria-hidden="true"${bgAttr(image)}>${img(image, '', { cls: isBottleShot(image) ? 'contain' : '', sizes: '(max-width: 560px) 100vw, (max-width: 980px) 50vw, 33vw' })}<span class="card__tag${p.processing === 'refined' ? ' card__tag--ref' : ''}">${p.isSticks ? T('Стік 10 мл', '10 ml sachet') : p.processing === 'refined' ? T('Рафінована', 'Refined') : T('Холодний віджим', 'Cold-pressed')}</span></a>
+  <a class="card__img" href="${u('/catalog/' + p.slug + '/')}" tabindex="-1" aria-hidden="true"${bgAttr(image)}>${img(image, '', { cls: imageFit(image), sizes: '(max-width: 560px) 100vw, (max-width: 980px) 50vw, 33vw' })}<span class="card__tag${p.processing === 'refined' ? ' card__tag--ref' : ''}">${p.isSticks ? T('Стік 10 мл', '10 ml sachet') : p.processing === 'refined' ? T('Рафінована', 'Refined') : T('Холодний віджим', 'Cold-pressed')}</span></a>
   <div class="card__body">
     <h3><a href="${u('/catalog/' + p.slug + '/')}">${L(p.name)}</a></h3>
     <p>${L(p.short)}</p>
@@ -214,8 +214,8 @@ ${ukraineBlock()}
 <section class="sec--tight">
   <div class="wrap pd" data-product="${p.id}">
     <div class="gal">
-      <div class="gal__main"${bgAttr(imgs[0])}>${img(imgs[0], L(p.name), { cls: isBottleShot(imgs[0]) ? 'contain' : '', eager: true })}</div>
-      ${imgs.length > 1 ? `<div class="gal__thumbs">${imgs.map((i, n) => `<button type="button" data-thumb="${i}" data-contain="${isBottleShot(i)}" data-bg="${BOTTLE_BG[i] || ''}" aria-pressed="${n === 0}" aria-label="${T('Фото', 'Photo')} ${n + 1}"><img src="/img/${i}-sm.webp" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="gal__main"${bgAttr(imgs[0])}>${img(imgs[0], L(p.name), { cls: imageFit(imgs[0]), eager: true })}</div>
+      ${imgs.length > 1 ? `<div class="gal__thumbs">${imgs.map((i, n) => `<button type="button" data-thumb="${i}" data-fit="${imageFit(i)}" data-bg="${BOTTLE_BG[i] || ''}" aria-pressed="${n === 0}" aria-label="${T('Фото', 'Photo')} ${n + 1}"><img src="/img/${i}-sm.webp" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
       ${p.imageNote ? `<p class="cap">${L(p.imageNote)}</p>` : ''}
     </div>
     <div class="pd__info">
