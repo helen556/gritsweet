@@ -110,7 +110,7 @@
 
   /* ── Вибір об'єму в картках і на товарній сторінці ── */
   function priceMarkup(v) { return typeof v.p === 'number' ? '<span class="price" data-uah="' + v.p + '"></span>' : '<span class="price price--ask">' + esc(T.askPrice) + '</span>'; }
-  function stockMarkup(v) { return typeof v.p !== 'number' ? '<span class="stock stock--ask">' + esc(T.askPrice) + '</span>' : v.av ? '<span class="stock">' + esc(T.inStock) + '</span>' : '<span class="stock stock--no">' + esc(T.outStock) + '</span>'; }
+  function stockMarkup(v) { return typeof v.p !== 'number' ? '' : v.av ? '<span class="stock">' + esc(T.inStock) + '</span>' : '<span class="stock stock--no">' + esc(T.outStock) + '</span>'; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.vol[data-v]'); if (!b) return;
     var box = b.closest('[data-card], [data-product]'), v = VN.variants[b.dataset.v]; if (!box || !v) return;
@@ -125,7 +125,7 @@
   $$('[data-thumb]').forEach(function (b) {
     b.addEventListener('click', function () {
       var main = $('.gal__main img'); main.classList.add('swap');
-      setTimeout(function () { main.removeAttribute('srcset'); main.src = '/img/' + b.dataset.thumb + '.webp'; main.classList.toggle('contain', b.dataset.contain === 'true'); main.onload = function () { main.classList.remove('swap'); }; }, 220);
+      setTimeout(function () { main.removeAttribute('srcset'); main.src = '/img/' + b.dataset.thumb + '.webp'; main.classList.toggle('contain', b.dataset.contain === 'true'); main.parentNode.style.background = b.dataset.bg || ''; main.onload = function () { main.classList.remove('swap'); }; }, 220);
       $$('[data-thumb]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     });
   });

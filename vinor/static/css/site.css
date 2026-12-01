@@ -28,6 +28,7 @@ h1, h2, h3, h4, p, ul, ol, figure, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: 12px; top: -60px; background: var(--gold); color: var(--ink); padding: 10px 16px; z-index: 200; text-decoration: none; font-weight: 700; }
@@ -225,7 +226,7 @@ button { cursor: pointer; }
 .card[hidden] { display: none; }
 .card__img { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: linear-gradient(160deg, #EFE8D8, var(--sand)); display: block; }
 .card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), opacity .4s; }
-.card__img img.contain { object-fit: contain; padding: 8% 12% 0; mix-blend-mode: multiply; }
+.card__img img.contain { object-fit: contain; padding: 7% 0 0; }
 .card:hover .card__img img { transform: scale(1.05); }
 .card__tag { position: absolute; left: 14px; top: 14px; background: var(--ink); color: var(--milk); font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 6px 10px; }
 .card__tag--ref { background: var(--gold); color: var(--ink); }
@@ -258,7 +259,7 @@ button { cursor: pointer; }
 @media (max-width: 900px) { .gal { position: static; } }
 .gal__main { aspect-ratio: 4 / 5; background: linear-gradient(160deg, #EFE8D8, var(--sand)); overflow: hidden; }
 .gal__main img { width: 100%; height: 100%; object-fit: cover; transition: opacity .45s var(--ease); }
-.gal__main img.contain { object-fit: contain; padding: 6% 14% 0; mix-blend-mode: multiply; }
+.gal__main img.contain { object-fit: contain; padding: 5% 0 0; }
 .gal__main img.swap { opacity: 0; }
 .gal__thumbs { display: flex; gap: 10px; margin-top: 10px; }
 .gal__thumbs button { width: 76px; aspect-ratio: 1; padding: 0; border: 1px solid transparent; background: var(--sand); overflow: hidden; }

@@ -18,9 +18,11 @@ export function buildPages(c) {
   const breadcrumbLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[t.nav.home, '/'], ...items].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h ? { item: site.origin + u(h) } : {}) })) });
 
   const priceHtml = (v) => (typeof v.price === 'number' ? `<span class="price" data-uah="${v.price}">${money(v.price)}</span>` : `<span class="price price--ask">${t.c.askPrice}</span>`);
-  const stockHtml = (v) => (typeof v.price !== 'number' ? `<span class="stock stock--ask">${t.c.askPrice}</span>` : v.available ? `<span class="stock">${t.c.inStock}</span>` : `<span class="stock stock--no">${t.c.outStock}</span>`);
+  const stockHtml = (v) => (typeof v.price !== 'number' ? '' : v.available ? `<span class="stock">${t.c.inStock}</span>` : `<span class="stock stock--no">${t.c.outStock}</span>`);
   const defVariant = (p) => publishedVariants(p).find(isPurchasable) || publishedVariants(p)[0];
-  const isBottleShot = (n) => n.startsWith('bottle-');
+  const BOTTLE_BG = { 'bottle-pumpkin': '#e9ccbb', 'bottle-sunflower-refined': '#fdfdfd', 'bottle-sunflower-unrefined': '#121213' };
+  const isBottleShot = (n) => n in BOTTLE_BG;
+  const bgAttr = (n) => (isBottleShot(n) ? ` style="background:${BOTTLE_BG[n]}"` : '');
 
   const card = (p) => {
     const vs = publishedVariants(p);
@@ -28,7 +30,7 @@ export function buildPages(c) {
     const min = Math.min(...vs.filter(isPurchasable).map((v) => v.price), Infinity);
     const image = pimg(p.images[0]);
     return `<article class="card rv" data-card data-cats="${productCategories(p).join(' ')}" data-oil="${p.oil}" data-min="${isFinite(min) ? min : ''}" data-vols="${vs.map((v) => v.volMl).join(' ')}" data-buyable="${vs.some(isPurchasable)}">
-  <a class="card__img" href="${u('/catalog/' + p.slug + '/')}" tabindex="-1" aria-hidden="true">${img(image, '', { cls: isBottleShot(image) ? 'contain' : '', sizes: '(max-width: 560px) 100vw, (max-width: 980px) 50vw, 33vw' })}<span class="card__tag${p.processing === 'refined' ? ' card__tag--ref' : ''}">${p.isSticks ? T('Стік 10 мл', '10 ml sachet') : p.processing === 'refined' ? T('Рафінована', 'Refined') : T('Холодний віджим', 'Cold-pressed')}</span></a>
+  <a class="card__img" href="${u('/catalog/' + p.slug + '/')}" tabindex="-1" aria-hidden="true"${bgAttr(image)}>${img(image, '', { cls: isBottleShot(image) ? 'contain' : '', sizes: '(max-width: 560px) 100vw, (max-width: 980px) 50vw, 33vw' })}<span class="card__tag${p.processing === 'refined' ? ' card__tag--ref' : ''}">${p.isSticks ? T('Стік 10 мл', '10 ml sachet') : p.processing === 'refined' ? T('Рафінована', 'Refined') : T('Холодний віджим', 'Cold-pressed')}</span></a>
   <div class="card__body">
     <h3><a href="${u('/catalog/' + p.slug + '/')}">${L(p.name)}</a></h3>
     <p>${L(p.short)}</p>
@@ -212,8 +214,8 @@ ${ukraineBlock()}
 <section class="sec--tight">
   <div class="wrap pd" data-product="${p.id}">
     <div class="gal">
-      <div class="gal__main">${img(imgs[0], L(p.name), { cls: isBottleShot(imgs[0]) ? 'contain' : '', eager: true })}</div>
-      ${imgs.length > 1 ? `<div class="gal__thumbs">${imgs.map((i, n) => `<button type="button" data-thumb="${i}" data-contain="${isBottleShot(i)}" aria-pressed="${n === 0}" aria-label="${T('Фото', 'Photo')} ${n + 1}"><img src="/img/${i}-sm.webp" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="gal__main"${bgAttr(imgs[0])}>${img(imgs[0], L(p.name), { cls: isBottleShot(imgs[0]) ? 'contain' : '', eager: true })}</div>
+      ${imgs.length > 1 ? `<div class="gal__thumbs">${imgs.map((i, n) => `<button type="button" data-thumb="${i}" data-contain="${isBottleShot(i)}" data-bg="${BOTTLE_BG[i] || ''}" aria-pressed="${n === 0}" aria-label="${T('Фото', 'Photo')} ${n + 1}"><img src="/img/${i}-sm.webp" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
       ${p.imageNote ? `<p class="cap">${L(p.imageNote)}</p>` : ''}
     </div>
     <div class="pd__info">
