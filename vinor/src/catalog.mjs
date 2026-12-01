@@ -320,10 +320,10 @@ export const products = [
 ];
 
 // Фон під фото пляшок (щоб фото вписувалося в рамку без обрізання).
-export const IMAGE_BG = {
-  'bottle-sunflower-refined': '#fdfdfd', 'bottle-sunflower-unrefined': '#121213',
-  'bottle-pumpkin-200': '#0b0a08', 'bottle-pumpkin-500': '#0b0a08', 'bottle-flax-200': '#0b0a08', 'bottle-flax-500': '#0b0a08', 'bottle-cumin-500': '#0b0a08',
-};
+export const IMAGE_BG = { 'bottle-sunflower-refined': '#fdfdfd', 'bottle-sunflower-unrefined': '#121213' };
+// Студійні фото на темному фоні заповнюють рамку повністю.
+export const isStudio = (n) => /^bottle-(pumpkin|flax|cumin|sesame|sunflower-[a-z]+)-\d+$/.test(n);
+export const imageFit = (n) => (isStudio(n) ? 'studio' : n in IMAGE_BG ? 'contain' : '');
 
 export const categories = [
   { id: 'all', name: { uk: 'Усі товари', en: 'All products' } },
