@@ -8,9 +8,15 @@
 
 export const TU = 'ТУ У 10.4-46365845-001:2026';
 
+// Умови зберігання та строк придатності — за ТУ У 10.4-46365845-001:2026, пп. 8.2.1, 8.2.3.
 const STORAGE = {
-  uk: 'Зберігати в темному прохолодному місці, у щільно закритій тарі.',
-  en: 'Store in a cool, dark place in a tightly closed container.',
+  uk: 'У сухому місці за температури від 8 до 20 °C і відносної вологості не вище 75 %, у пакованні виробника. Берегти від прямих сонячних променів.',
+  en: 'In a dry place at 8–20 °C and relative humidity not above 75 %, in the producer’s packaging. Keep out of direct sunlight.',
+};
+const SHELF_BOTTLE = { uk: '1 рік (у пляшках)', en: '1 year (in bottles)' };
+const LOOK = {
+  uk: 'Прозора; допускається легке помутніння та незначний осад.',
+  en: 'Clear; slight cloudiness and minor sediment are permitted.',
 };
 const PET = { uk: 'ПЕТ-пляшка', en: 'PET bottle' };
 const CAN = { uk: 'ПЕТ-каністра', en: 'PET canister' };
@@ -27,7 +33,7 @@ export const products = [
     seed: 'sunflower',
     accent: '#C79D45',
     name: { uk: 'Соняшникова олія нерафінована', en: 'Unrefined Sunflower Oil' },
-    official: { uk: 'Олія соняшникова нерафінована', en: 'Unrefined sunflower oil' },
+    official: { uk: 'Соняшникова олія', en: 'Sunflower oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим із насіння соняшнику. Насичений аромат смаженого насіння, знайомий з дитинства.',
       en: 'Cold-pressed from sunflower seeds, with the deep, familiar aroma of the seed itself.',
@@ -37,7 +43,7 @@ export const products = [
       en: 'The oil is obtained by mechanically pressing sunflower seeds, with no refining. It keeps its natural colour, full aroma and the distinct taste of the seed. It is an oil for finished dishes, where its flavour is meant to be noticed.',
     },
     composition: { uk: 'Олія соняшникова нерафінована.', en: 'Unrefined sunflower oil.' },
-    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    method: { uk: 'Холодне пресування насіння, без рафінації.', en: 'Cold pressing of the seed, no refining.' },
     taste: {
       uk: 'Яскравий смак і аромат соняшникового насіння, золотисто-бурштиновий колір. Природний осад допускається.',
       en: 'A bright taste and aroma of sunflower seed, golden-amber colour. Natural sediment may occur.',
@@ -98,7 +104,8 @@ export const products = [
       uk: ['Смажена картопля', 'Овочі на грилі', 'Тісто й випічка', 'Маринади'],
       en: ['Fried potatoes', 'Grilled vegetables', 'Doughs and baking', 'Marinades'],
     },
-    storage: STORAGE,
+    noTu: true, // чинні ТУ поширюються лише на нерафіновані олії холодного пресування
+    storage: { uk: 'Зберігати в темному прохолодному місці.', en: 'Store in a cool, dark place.' },
     images: ['bottle-sunflower-refined', 'seed-sunflower-kernels'],
     imageNote: {
       uk: 'На фото пляшки 200 і 500 мл. Фото тари 1, 5 та 10 л готується.',
@@ -118,20 +125,20 @@ export const products = [
     seed: 'flax',
     accent: '#B98A3E',
     name: { uk: 'Лляна олія нерафінована', en: 'Unrefined Flaxseed Oil' },
-    official: { uk: 'Олія лляна нерафінована', en: 'Unrefined flaxseed oil' },
+    official: { uk: 'Лляна олія', en: 'Flaxseed oil' }, look: LOOK,
     short: {
-      uk: 'Холодний віджим насіння льону. Трав’янистий смак із легкою гірчинкою та альфа-ліноленова кислота (Омега-3) у складі.',
-      en: 'Cold-pressed flaxseed. A grassy taste with a gentle bitterness, naturally containing alpha-linolenic acid (omega-3).',
+      uk: 'Холодний віджим насіння льону. Трав’янистий, злегка горіховий смак та альфа-ліноленова кислота (Омега-3) у складі.',
+      en: 'Cold-pressed flaxseed. A grassy, slightly nutty taste, naturally containing alpha-linolenic acid (omega-3).',
     },
     desc: {
-      uk: 'Лляна олія — одна з найделікатніших. Її віджимають холодним способом і не рафінують, тому вона чутлива до світла, тепла й повітря. Короткий строк придатності — ознака свіжого продукту, а не недолік.',
-      en: 'Flaxseed oil is one of the most delicate. It is cold-pressed and never refined, so it is sensitive to light, heat and air. Its short shelf life is a sign of a fresh product, not a flaw.',
+      uk: 'Лляна олія — одна з найделікатніших. Її віджимають холодним способом і не рафінують, тому вона чутлива до світла, тепла й повітря — зберігайте її за умов, зазначених на етикетці.',
+      en: 'Flaxseed oil is one of the most delicate. It is cold-pressed and never refined, so it is sensitive to light, heat and air — store it as stated on the label.',
     },
     composition: { uk: 'Олія лляна нерафінована.', en: 'Unrefined flaxseed oil.' },
-    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    method: { uk: 'Холодне пресування насіння, без рафінації.', en: 'Cold pressing of the seed, no refining.' },
     taste: {
-      uk: 'Трав’янистий, злегка горіховий смак із характерною м’якою гірчинкою; золотисто-жовтий колір.',
-      en: 'Grassy, slightly nutty, with a characteristic mild bitterness; golden-yellow colour.',
+      uk: 'Трав’янистий, злегка горіховий смак; золотисто-жовтий колір.',
+      en: 'Grassy and slightly nutty; golden-yellow colour.',
     },
     uses: {
       uk: 'Лише холодні страви: салати, каші, кисломолочний сир, йогурт, смузі. Не нагрівайте й не смажте на ній.',
@@ -141,11 +148,8 @@ export const products = [
       uk: ['Кисломолочний сир із зеленню', 'Вівсяна каша', 'Відварна картопля', 'Салат із буряка'],
       en: ['Cottage cheese with herbs', 'Oat porridge', 'Boiled potatoes', 'Beetroot salad'],
     },
-    storage: {
-      uk: 'Зберігати в темному прохолодному місці. Після відкриття — у холодильнику, щільно закритою.',
-      en: 'Store in a cool, dark place. After opening, keep refrigerated and tightly closed.',
-    },
-    shelfLife: { uk: '62 доби', en: '62 days' },
+    storage: STORAGE,
+    // Строк придатності не публікується: у ТУ — 1 рік у пляшках, раніше називали 62 доби. Потрібне підтвердження.
     images: ['bottle-flax-500', 'seed-flax', 'oil-stream-gold'],
     variants: [
       { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
@@ -162,7 +166,7 @@ export const products = [
     seed: 'pumpkin',
     accent: '#5E7A3A',
     name: { uk: 'Гарбузова олія нерафінована', en: 'Unrefined Pumpkin Seed Oil' },
-    official: { uk: 'Олія гарбузова нерафінована', en: 'Unrefined pumpkin seed oil' },
+    official: { uk: 'Гарбузова олія', en: 'Pumpkin seed oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим гарбузового насіння. Густа, темна, з глибоким горіховим смаком.',
       en: 'Cold-pressed pumpkin seeds. Thick and dark, with a deep nutty taste.',
@@ -172,7 +176,7 @@ export const products = [
       en: 'Pumpkin seed oil is unmistakable: a dark green-brown colour and a dense nutty taste. A few drops are enough to change the character of a dish, from cream soup to vanilla ice cream.',
     },
     composition: { uk: 'Олія гарбузова нерафінована.', en: 'Unrefined pumpkin seed oil.' },
-    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    method: { uk: 'Холодне пресування насіння, без рафінації.', en: 'Cold pressing of the seed, no refining.' },
     taste: {
       uk: 'Насичений горіховий смак і аромат гарбузового насіння; колір від темно-зеленого до коричневого.',
       en: 'A rich nutty taste and the aroma of pumpkin seeds; colour from dark green to brown.',
@@ -185,10 +189,7 @@ export const products = [
       uk: ['Гарбузовий крем-суп', 'Салат із квасолі', 'Запечений буряк із сиром', 'Ванільне морозиво'],
       en: ['Pumpkin cream soup', 'Bean salad', 'Roasted beetroot with cheese', 'Vanilla ice cream'],
     },
-    storage: {
-      uk: 'Зберігати в темному прохолодному місці. Після відкриття — щільно закритою, подалі від тепла.',
-      en: 'Store in a cool, dark place. After opening, keep tightly closed and away from heat.',
-    },
+    storage: STORAGE,
     images: ['bottle-pumpkin-500', 'seed-pumpkin', 'pumpkin-cut'],
     variants: [
       { id: 'pumpkin-200', img: 'bottle-pumpkin-200', sku: 'VN-PMP-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
@@ -205,7 +206,7 @@ export const products = [
     seed: 'sesame',
     accent: '#C8A56A',
     name: { uk: 'Кунжутна олія нерафінована', en: 'Unrefined Sesame Oil' },
-    official: { uk: 'Олія кунжутна нерафінована', en: 'Unrefined sesame oil' },
+    official: { uk: 'Кунжутна олія', en: 'Sesame oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим насіння кунжуту. М’який горіховий аромат для салатів, локшини та соусів.',
       en: 'Cold-pressed sesame seeds. A soft nutty aroma for salads, noodles and sauces.',
@@ -215,7 +216,7 @@ export const products = [
       en: 'Cold-pressed sesame oil is lighter and more delicate than oil from toasted sesame. It adds a warm nutty note and pairs well with soy sauce, ginger and garlic.',
     },
     composition: { uk: 'Олія кунжутна нерафінована.', en: 'Unrefined sesame oil.' },
-    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    method: { uk: 'Холодне пресування насіння, без рафінації.', en: 'Cold pressing of the seed, no refining.' },
     taste: {
       uk: 'М’який горіховий смак і аромат кунжуту; світло-золотистий колір.',
       en: 'A soft nutty taste and sesame aroma; light golden colour.',
@@ -244,21 +245,21 @@ export const products = [
     processing: 'unrefined',
     seed: 'cumin',
     accent: '#8C6B3A',
-    name: { uk: 'Олія чорного кмину нерафінована', en: 'Unrefined Black Cumin Oil' },
-    official: { uk: 'Олія чорного кмину нерафінована', en: 'Unrefined black cumin (Nigella sativa) oil' },
+    name: { uk: 'Олія з насіння чорного кмину', en: 'Black Cumin Seed Oil' },
+    official: { uk: 'Олія з насіння чорного кмину', en: 'Black cumin seed oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим насіння чорного кмину. Пряна, терпка, з виразним характером — її додають краплями.',
       en: 'Cold-pressed black cumin seeds. Spicy and tart, with a strong character — it is added drop by drop.',
     },
     desc: {
-      uk: 'Олія чорного кмину (Nigella sativa) має найвиразніший смак у лінійці: пряний, терпкий, із гірчинкою. Її використовують як приправу — зовсім небагато, щоб підкреслити страву.',
-      en: 'Black cumin (Nigella sativa) oil has the most pronounced taste in the range: spicy, tart, with a bitter edge. It is used like a seasoning — just a little, to lift a dish.',
+      uk: 'Олія чорного кмину (Nigella sativa) має найвиразніший смак у лінійці: пряний і терпкий. Її використовують як приправу — зовсім небагато, щоб підкреслити страву.',
+      en: 'Black cumin (Nigella sativa) oil has the most pronounced taste in the range: spicy and tart. It is used like a seasoning — just a little, to lift a dish.',
     },
     composition: { uk: 'Олія чорного кмину нерафінована.', en: 'Unrefined black cumin oil.' },
-    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    method: { uk: 'Холодне пресування насіння, без рафінації.', en: 'Cold pressing of the seed, no refining.' },
     taste: {
-      uk: 'Пряний, терпкий смак із гірчинкою та перцевою нотою; темний бурштиновий колір.',
-      en: 'A spicy, tart taste with bitterness and a peppery note; dark amber colour.',
+      uk: 'Пряний, терпкий смак із перцевою нотою; темний бурштиновий колір.',
+      en: 'A spicy, tart taste with a peppery note; dark amber colour.',
     },
     uses: {
       uk: 'Кілька крапель у салат, хумус, йогуртовий соус, до сиру чи хліба. Не нагрівайте.',

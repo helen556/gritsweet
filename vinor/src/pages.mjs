@@ -196,11 +196,12 @@ ${ukraineBlock()}
       [t.spec.composition, L(p.composition)],
       [t.spec.method, L(p.method)],
       p.taste && [t.spec.taste, L(p.taste)],
+      p.look && [T('Прозорість', 'Clarity'), L(p.look)],
       [t.spec.storage, L(p.storage)],
       p.shelfLife && [t.spec.shelf, L(p.shelfLife)],
       [t.spec.volumes, vs.map((v) => L(v.label)).join(' · ')],
       [t.spec.container, [...new Set(vs.map((v) => L(v.container)))].join(', ')],
-      [t.spec.tu, TU],
+      !p.noTu && [t.spec.tu, TU],
       [t.spec.maker, `${L(site.company)}, ${L(site.address)}`],
     ].filter(Boolean);
     const related = products.filter((x) => x.id !== p.id).slice(0, 3);
