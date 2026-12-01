@@ -28,7 +28,9 @@ function ctxFor(lang) {
   const money = (n) => (lang === 'uk' ? `${n.toLocaleString('uk-UA')} грн` : `UAH ${n.toLocaleString('en-US')}`);
   const CUR = [['UAH', '₴', lang === 'uk' ? 'Гривня' : 'Hryvnia'], ['USD', '$', lang === 'uk' ? 'Долар США' : 'US dollar'], ['EUR', '€', lang === 'uk' ? 'Євро' : 'Euro']];
   const cur = (cls = 'curx') => `<div class="${cls}" role="group" aria-label="${t.a11y.currency}">${CUR.map(([x, sym, name]) => `<button type="button" data-cur="${x}" aria-pressed="${x === 'UAH'}" aria-label="${name}" title="${name}">${sym}</button>`).join('')}</div>`;
-  return { lang, t, u, L, img, pimg, money, esc, site, products, dims, cur };
+  // Логотипи платіжних систем — файли, надані замовником; показуються без зміни кольорів і пропорцій, на білій підкладці.
+  const pays = (withPortmone = false) => `<p class="pays" aria-label="${t.footer.paysAria}"><span><img src="/img/pay-visa.png" width="527" height="211" alt="Visa" loading="lazy"></span><span><img src="/img/pay-mastercard.png" width="304" height="244" alt="Mastercard" loading="lazy"></span><span><img src="/img/pay-prostir.png" width="759" height="208" alt="${lang === 'uk' ? 'ПРОСТІР' : 'PROSTIR'}" loading="lazy"></span>${withPortmone ? '<span class="pays__pm"><img src="/img/pay-portmone.png" width="430" height="430" alt="Portmone" loading="lazy"></span>' : ''}</p>`;
+  return { lang, t, u, L, img, pimg, money, esc, site, products, dims, cur, pays };
 }
 
 function layout(c, p) {
@@ -110,7 +112,7 @@ ${p.body}
       <div>
         <a class="logo" href="${u('/')}">VINOR</a>
         <p>${t.footer.tagline}</p>
-        <p style="margin-top:18px" class="pays" aria-label="${t.footer.paysAria}"><span>VISA</span><span>MASTERCARD</span><span>${lang === 'uk' ? 'ПРОСТІР' : 'PROSTIR'}</span></p>
+        <div style="margin-top:18px">${c.pays(true)}</div>
       </div>
       <div>
         <h2>${t.footer.shop}</h2>

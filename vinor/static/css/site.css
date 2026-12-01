@@ -373,8 +373,13 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .status > * + * { margin-top: 20px; }
 .status__ico { width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; font-size: 34px; color: var(--gold); }
 .status .sum { position: static; text-align: left; }
-.pays { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.pays span { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border: 1px solid currentColor; font-size: 12px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
+.pays { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.pays span { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 7px 12px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.pays img { height: 100%; width: auto; max-width: 96px; object-fit: contain; }
+.pays .pays__pm { padding: 0; border: 0; background: transparent; }
+.pays .pays__pm img { height: 40px; border-radius: 22%; }
+.opt .pays { margin-top: 10px; }
+.opt .pays span { height: 32px; padding: 6px 10px; font-size: 0; }
 
 /* Підвал */
 .ftr { background: var(--ink); color: var(--muted-d); padding: clamp(56px, 7vw, 96px) 0 28px; font-size: 14px; }
