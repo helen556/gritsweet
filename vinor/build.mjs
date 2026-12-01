@@ -1,0 +1,185 @@
+// Збірка статичного сайту VINOR: node build.mjs → dist/
+// Без залежностей. Дані — src/catalog.mjs, src/site.mjs; сторінки — src/pages.mjs.
+import { mkdirSync, writeFileSync, cpSync, rmSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { site } from './src/site.mjs';
+import { products, variantIndex, isPurchasable, publishedVariants } from './src/catalog.mjs';
+import { ui } from './src/ui.mjs';
+import { buildPages } from './src/pages.mjs';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const out = join(root, 'dist');
+const dims = JSON.parse(readFileSync(join(root, 'src/images.json'), 'utf8'));
+const LANGS = ['uk', 'en'];
+
+export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function ctxFor(lang) {
+  const t = ui[lang];
+  const u = (p) => (lang === 'uk' ? p : '/en' + p);
+  const L = (o) => (o && typeof o === 'object' && 'uk' in o ? o[lang] : o);
+  const img = (name, alt, { cls = '', sizes = '(max-width: 900px) 100vw, 50vw', eager = false } = {}) => {
+    const d = dims[name];
+    if (!d) throw new Error('No image: ' + name);
+    return `<img src="/img/${name}-sm.webp" srcset="/img/${name}-sm.webp 640w, /img/${name}.webp ${d[0]}w" sizes="${sizes}" width="${d[0]}" height="${d[1]}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+  };
+  const pimg = (name) => (name === 'sticks' ? `sticks-${lang}` : name);
+  const money = (n) => (lang === 'uk' ? `${n.toLocaleString('uk-UA')} грн` : `UAH ${n.toLocaleString('en-US')}`);
+  return { lang, t, u, L, img, pimg, money, esc, site, products, dims };
+}
+
+function layout(c, p) {
+  const { lang, t, u, L } = c;
+  const other = lang === 'uk' ? 'en' : 'uk';
+  const pathUk = p.path, pathEn = '/en' + p.path;
+  const self = site.origin + (lang === 'uk' ? pathUk : pathEn);
+  const nav = [
+    ['/', t.nav.home], ['/catalog/', t.nav.catalog], ['/about/', t.nav.about], ['/production/', t.nav.production],
+    ['/cold-pressed/', t.nav.cold], ['/seeds/', t.nav.seeds], ['/wholesale/', t.nav.wholesale], ['/contacts/', t.nav.contacts],
+  ];
+  const navHtml = nav.map(([h, n]) => `<a href="${u(h)}"${p.path === h || (h !== '/' && p.path.startsWith(h)) ? ' aria-current="page"' : ''}>${n}</a>`).join('');
+  const langSeg = `<div class="seg seg--lang" role="group" aria-label="${t.a11y.lang}"><a href="${pathUk}" hreflang="uk" data-lang="uk"${lang === 'uk' ? ' aria-current="true"' : ''}>UA</a><a href="${pathEn}" hreflang="en" data-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>EN</a></div>`;
+  const curSeg = `<div class="seg seg--cur" role="group" aria-label="${t.a11y.currency}">${['UAH', 'USD', 'EUR'].map((x) => `<button type="button" data-cur="${x}" aria-pressed="${x === 'UAH'}">${x}</button>`).join('')}</div>`;
+  const org = {
+    '@context': 'https://schema.org', '@type': 'Organization', name: 'VINOR', legalName: L(site.companyFull), url: site.origin,
+    email: site.email, telephone: site.phoneHref, taxID: site.edrpou,
+    address: { '@type': 'PostalAddress', streetAddress: lang === 'uk' ? 'вул. Перлинна, 21' : '21 Perlynna Street', addressLocality: lang === 'uk' ? 'Одеса' : 'Odesa', postalCode: '65000', addressCountry: 'UA' },
+  };
+  const ld = [org, ...(p.jsonld || [])].map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n');
+  const ogImg = site.origin + '/img/' + (p.og || `hero-final-${lang}`) + '.webp';
+  return `<!DOCTYPE html>
+<html lang="${lang}" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+${p.noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${self}">
+<link rel="alternate" hreflang="uk" href="${site.origin + pathUk}">
+<link rel="alternate" hreflang="en" href="${site.origin + pathEn}">
+<link rel="alternate" hreflang="x-default" href="${site.origin + pathUk}">`}
+<meta property="og:type" content="${p.ogType || 'website'}">
+<meta property="og:site_name" content="VINOR">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:url" content="${self}">
+<meta property="og:image" content="${ogImg}">
+<meta property="og:locale" content="${lang === 'uk' ? 'uk_UA' : 'en_GB'}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10110F">
+${site.analytics.gsc ? `<meta name="google-site-verification" content="${esc(site.analytics.gsc)}">` : ''}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v=${BUILD}">
+<script>document.documentElement.classList.remove('no-js')</script>
+${ld}
+</head>
+<body data-page="${p.key}" data-lang="${lang}">
+<a class="skip" href="#main">${t.a11y.skip}</a>
+<header class="hdr${p.over ? ' hdr--over' : ''}" id="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="${u('/')}" aria-label="VINOR — ${t.nav.home}">VINOR</a>
+    <nav class="nav" aria-label="${t.a11y.mainNav}">${navHtml}</nav>
+    <div class="tools">
+      ${langSeg}
+      ${curSeg}
+      <button class="icon-btn" type="button" data-search-open aria-label="${t.a11y.search}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <a class="icon-btn" href="${u('/cart/')}" aria-label="${t.nav.cart}" id="cart-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.5H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span class="badge" data-cart-count hidden>0</span></a>
+      <button class="icon-btn burger" type="button" data-menu-open aria-label="${t.a11y.menu}" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__top"><a class="logo" href="${u('/')}">VINOR</a><button class="icon-btn" type="button" data-menu-close aria-label="${t.a11y.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav aria-label="${t.a11y.mainNav}">${navHtml}</nav>
+  <div class="drawer__row">${langSeg}${curSeg}</div>
+  <p><a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a></p>
+</div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="${t.a11y.search}">
+  <div class="search__box"><label class="sr" for="search-q">${t.a11y.search}</label><input id="search-q" type="search" placeholder="${t.search.ph}" autocomplete="off"><div class="search__res" id="search-res" aria-live="polite"></div></div>
+</div>
+<main id="main">
+${p.body}
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__grid">
+      <div>
+        <a class="logo" href="${u('/')}">VINOR</a>
+        <p>${t.footer.tagline}</p>
+        <p style="margin-top:18px" class="pays" aria-label="${t.footer.paysAria}"><span>VISA</span><span>MASTERCARD</span><span>${lang === 'uk' ? 'ПРОСТІР' : 'PROSTIR'}</span></p>
+      </div>
+      <div>
+        <h2>${t.footer.shop}</h2>
+        <ul>${[['/catalog/', t.nav.catalog], ['/catalog/oil-sticks/', t.footer.sticks], ['/wholesale/', t.nav.wholesale], ['/production/', t.nav.production], ['/cold-pressed/', t.nav.cold], ['/seeds/', t.nav.seeds], ['/about/', t.nav.about]].map(([h, n]) => `<li><a href="${u(h)}">${n}</a></li>`).join('')}</ul>
+      </div>
+      <div>
+        <h2>${t.footer.info}</h2>
+        <ul>${[['/delivery/', t.nav.delivery], ['/payment/', t.nav.payment], ['/returns/', t.nav.returns], ['/offer/', t.nav.offer], ['/privacy/', t.nav.privacy], ['/contacts/', t.nav.contacts]].map(([h, n]) => `<li><a href="${u(h)}">${n}</a></li>`).join('')}</ul>
+      </div>
+      <div>
+        <h2>${t.footer.legal}</h2>
+        <ul>
+          <li>${L(site.companyFull)}</li>
+          <li>${t.req.edrpou}: ${site.edrpou}</li>
+          <li>${t.req.addr}: ${L(site.address)}</li>
+          <li><a href="tel:${site.phoneHref}">${site.phone}</a></li>
+          <li><a href="mailto:${site.email}">${site.email}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr__bot"><span>© 2026 ${L(site.company)}. ${t.footer.rights}</span><span>${t.footer.made}</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ripples" id="ripples" aria-hidden="true"></div>
+<dialog class="lightbox" id="lightbox"><form method="dialog"><button aria-label="${t.a11y.close}">×</button></form><img alt=""><p></p></dialog>
+<script src="/js/catalog.${lang}.js?v=${BUILD}" defer></script>
+<script src="/js/app.js?v=${BUILD}" defer></script>
+</body>
+</html>`;
+}
+
+const BUILD = Date.now().toString(36);
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+cpSync(join(root, 'static'), out, { recursive: true });
+
+const urls = [];
+for (const lang of LANGS) {
+  const c = ctxFor(lang);
+  for (const p of buildPages(c)) {
+    const rel = (lang === 'uk' ? '' : '/en') + p.path;
+    const file = join(out, rel, 'index.html');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, layout(c, p));
+    if (!p.noindex) urls.push({ lang, path: p.path });
+  }
+  // Дані каталогу й тексти для клієнтського JS
+  const idx = variantIndex();
+  const variants = {};
+  for (const [id, v] of Object.entries(idx)) {
+    if (!v.published) continue;
+    variants[id] = {
+      n: c.L(v.productName), l: c.L(v.label), p: v.price, ok: isPurchasable(v), av: v.available, sku: v.sku,
+      img: '/img/' + c.pimg(v.image) + '-sm.webp', url: c.u('/catalog/' + v.slug + '/'), pid: v.productId, vol: v.volMl,
+    };
+  }
+  const search = products.map((p) => ({ n: c.L(p.name), s: c.L(p.short), url: c.u('/catalog/' + p.slug + '/'), from: Math.min(...publishedVariants(p).filter((v) => v.price).map((v) => v.price), Infinity) }));
+  const VN = { lang, base: lang === 'uk' ? '' : '/en', variants, search, t: ui[lang].js, analytics: site.analytics, email: site.email, phone: site.phone };
+  mkdirSync(join(out, 'js'), { recursive: true });
+  writeFileSync(join(out, 'js', `catalog.${lang}.js`), 'window.VN=' + JSON.stringify(VN) + ';');
+}
+
+// sitemap.xml і robots.txt
+const paths = [...new Set(urls.map((x) => x.path))];
+const sm = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${paths.flatMap((p) => ['', '/en'].map((pre) => `<url><loc>${site.origin}${pre}${p}</loc><xhtml:link rel="alternate" hreflang="uk" href="${site.origin}${p}"/><xhtml:link rel="alternate" hreflang="en" href="${site.origin}/en${p}"/></url>`)).join('\n')}
+</urlset>`;
+writeFileSync(join(out, 'sitemap.xml'), sm);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart/\nDisallow: /checkout/\nDisallow: /order/\nDisallow: /payment/result/\nDisallow: /en/cart/\nDisallow: /en/checkout/\nDisallow: /en/order/\nDisallow: /en/payment/result/\n\nSitemap: ${site.origin}/sitemap.xml\n`);
+console.log(`VINOR build: ${urls.length} indexable pages, ${paths.length} paths × 2 languages → dist/`);

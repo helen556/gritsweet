@@ -1,0 +1,369 @@
+// ЄДИНЕ ДЖЕРЕЛО ДАНИХ КАТАЛОГУ VINOR.
+// Звідси беруться сторінки каталогу, товарні картки, кошик і серверна перевірка цін (api/).
+// Щоб змінити ціну, наявність, фото чи додати об'єм — правте лише цей файл.
+//
+// price: базова ціна в гривнях (UAH) або null — «ціна уточнюється», товар не продається.
+// available: false — «немає в наявності», купити не можна.
+// published: false — позиція збережена в даних, але на сайті не показується.
+
+export const TU = 'ТУ У 10.4-46365845-001:2026';
+
+const STORAGE = {
+  uk: 'Зберігати в темному прохолодному місці, у щільно закритій тарі.',
+  en: 'Store in a cool, dark place in a tightly closed container.',
+};
+const PET = { uk: 'ПЕТ-пляшка', en: 'PET bottle' };
+const CAN = { uk: 'ПЕТ-каністра', en: 'PET canister' };
+
+const ml = (n) => ({ uk: `${n} мл`, en: `${n} ml` });
+const l = (n) => ({ uk: `${n} л`, en: `${n} L` });
+
+export const products = [
+  {
+    id: 'sunflower-unrefined',
+    slug: 'sunflower-unrefined',
+    oil: 'sunflower',
+    processing: 'unrefined',
+    seed: 'sunflower',
+    accent: '#C79D45',
+    name: { uk: 'Соняшникова олія нерафінована', en: 'Unrefined Sunflower Oil' },
+    official: { uk: 'Олія соняшникова нерафінована', en: 'Unrefined sunflower oil' },
+    short: {
+      uk: 'Холодний віджим із насіння соняшнику. Насичений аромат смаженого насіння, знайомий з дитинства.',
+      en: 'Cold-pressed from sunflower seeds, with the deep, familiar aroma of the seed itself.',
+    },
+    desc: {
+      uk: 'Олію отримують механічним віджимом насіння соняшнику без рафінації. Тому вона зберігає природний колір, густий аромат і виразний смак насіння. Це олія для готових страв — там, де її смак має бути помітним.',
+      en: 'The oil is obtained by mechanically pressing sunflower seeds, with no refining. It keeps its natural colour, full aroma and the distinct taste of the seed. It is an oil for finished dishes, where its flavour is meant to be noticed.',
+    },
+    composition: { uk: 'Олія соняшникова нерафінована.', en: 'Unrefined sunflower oil.' },
+    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    taste: {
+      uk: 'Яскравий смак і аромат соняшникового насіння, золотисто-бурштиновий колір. Природний осад допускається.',
+      en: 'A bright taste and aroma of sunflower seed, golden-amber colour. Natural sediment may occur.',
+    },
+    uses: {
+      uk: 'Салати зі свіжих овочів, вінегрет, квашена капуста, відварна картопля, оселедець, каші. Додавайте в готову страву.',
+      en: 'Fresh vegetable salads, vinaigrette, sauerkraut, boiled potatoes, herring, porridge. Add to the finished dish.',
+    },
+    pairings: {
+      uk: ['Помідори й цибуля', 'Молода картопля з кропом', 'Квашені овочі', 'Гречана каша'],
+      en: ['Tomatoes and onion', 'New potatoes with dill', 'Fermented vegetables', 'Buckwheat'],
+    },
+    storage: STORAGE,
+    images: ['bottle-sunflower-unrefined', 'seed-sunflower', 'oil-stream-gold'],
+    imageNote: {
+      uk: 'На фото пляшка 500 мл. Фото тари 1, 5 та 10 л готується.',
+      en: 'The photo shows a 500 ml bottle. Photos of the 1, 5 and 10 L containers are on the way.',
+    },
+    variants: [
+      { id: 'sun-u-1l', sku: 'VN-SUN-U-1000', volMl: 1000, label: l(1), price: 65, available: true, published: true, container: PET },
+      { id: 'sun-u-5l', sku: 'VN-SUN-U-5000', volMl: 5000, label: l(5), price: null, available: true, published: true, container: PET },
+      { id: 'sun-u-10l', sku: 'VN-SUN-U-10000', volMl: 10000, label: l(10), price: null, available: true, published: true, container: CAN },
+      // Позиції чинного сайту поза затвердженим переліком — збережені, не опубліковані.
+      { id: 'bsun02', sku: 'VN-SUN-U-0200', volMl: 200, label: ml(200), price: 29, available: true, published: false, container: PET },
+      { id: 'bsun05', sku: 'VN-SUN-U-0500', volMl: 500, label: ml(500), price: 63, available: true, published: false, container: PET },
+      // Стара ціна 5 л (572 грн) не узгоджується з ціною 1 л (65 грн) — потребує підтвердження.
+      { id: 'bsun5', sku: 'VN-SUN-X-5000', volMl: 5000, label: l(5), price: 572, available: true, published: false, container: PET },
+    ],
+  },
+  {
+    id: 'sunflower-refined',
+    slug: 'sunflower-refined',
+    oil: 'sunflower',
+    processing: 'refined',
+    seed: 'sunflower',
+    accent: '#D9A938',
+    name: { uk: 'Соняшникова олія рафінована', en: 'Refined Sunflower Oil' },
+    official: { uk: 'Олія соняшникова рафінована', en: 'Refined sunflower oil' },
+    short: {
+      uk: 'Прозора олія з нейтральним смаком для щоденного приготування: смаження, запікання, випічка.',
+      en: 'A clear, neutral-tasting oil for everyday cooking: frying, roasting and baking.',
+    },
+    desc: {
+      uk: 'Рафінована соняшникова олія проходить очищення, після якого стає прозорою, майже без запаху та з нейтральним смаком. Вона не перебиває смак продуктів і підходить для приготування з нагріванням.',
+      en: 'Refined sunflower oil is purified until it is clear, almost odourless and neutral in taste. It does not mask the flavour of food and suits cooking with heat.',
+    },
+    composition: { uk: 'Олія соняшникова рафінована.', en: 'Refined sunflower oil.' },
+    method: { uk: 'Віджим із подальшою рафінацією.', en: 'Pressing followed by refining.' },
+    taste: {
+      uk: 'Нейтральний смак, без вираженого запаху, прозора, світло-жовта.',
+      en: 'Neutral taste, no pronounced odour, clear and light yellow.',
+    },
+    uses: {
+      uk: 'Смаження, тушкування, запікання, фритюр, випічка, домашній майонез і маринади.',
+      en: 'Frying, stewing, roasting, deep-frying, baking, homemade mayonnaise and marinades.',
+    },
+    pairings: {
+      uk: ['Смажена картопля', 'Овочі на грилі', 'Тісто й випічка', 'Маринади'],
+      en: ['Fried potatoes', 'Grilled vegetables', 'Doughs and baking', 'Marinades'],
+    },
+    storage: STORAGE,
+    images: ['bottle-sunflower-refined', 'seed-sunflower-kernels'],
+    imageNote: {
+      uk: 'На фото пляшки 200 і 500 мл. Фото тари 1, 5 та 10 л готується.',
+      en: 'The photo shows 200 and 500 ml bottles. Photos of the 1, 5 and 10 L containers are on the way.',
+    },
+    variants: [
+      { id: 'sun-r-1l', sku: 'VN-SUN-R-1000', volMl: 1000, label: l(1), price: null, available: true, published: true, container: PET },
+      { id: 'sun-r-5l', sku: 'VN-SUN-R-5000', volMl: 5000, label: l(5), price: null, available: true, published: true, container: PET },
+      { id: 'sun-r-10l', sku: 'VN-SUN-R-10000', volMl: 10000, label: l(10), price: null, available: true, published: true, container: CAN },
+    ],
+  },
+  {
+    id: 'flaxseed',
+    slug: 'flaxseed-oil',
+    oil: 'flax',
+    processing: 'unrefined',
+    seed: 'flax',
+    accent: '#B98A3E',
+    name: { uk: 'Лляна олія нерафінована', en: 'Unrefined Flaxseed Oil' },
+    official: { uk: 'Олія лляна нерафінована', en: 'Unrefined flaxseed oil' },
+    short: {
+      uk: 'Холодний віджим насіння льону. Трав’янистий смак із легкою гірчинкою та альфа-ліноленова кислота (Омега-3) у складі.',
+      en: 'Cold-pressed flaxseed. A grassy taste with a gentle bitterness, naturally containing alpha-linolenic acid (omega-3).',
+    },
+    desc: {
+      uk: 'Лляна олія — одна з найделікатніших. Її віджимають холодним способом і не рафінують, тому вона чутлива до світла, тепла й повітря. Короткий строк придатності — ознака свіжого продукту, а не недолік.',
+      en: 'Flaxseed oil is one of the most delicate. It is cold-pressed and never refined, so it is sensitive to light, heat and air. Its short shelf life is a sign of a fresh product, not a flaw.',
+    },
+    composition: { uk: 'Олія лляна нерафінована.', en: 'Unrefined flaxseed oil.' },
+    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    taste: {
+      uk: 'Трав’янистий, злегка горіховий смак із характерною м’якою гірчинкою; золотисто-жовтий колір.',
+      en: 'Grassy, slightly nutty, with a characteristic mild bitterness; golden-yellow colour.',
+    },
+    uses: {
+      uk: 'Лише холодні страви: салати, каші, кисломолочний сир, йогурт, смузі. Не нагрівайте й не смажте на ній.',
+      en: 'Cold dishes only: salads, porridge, cottage cheese, yoghurt, smoothies. Do not heat it or fry with it.',
+    },
+    pairings: {
+      uk: ['Кисломолочний сир із зеленню', 'Вівсяна каша', 'Відварна картопля', 'Салат із буряка'],
+      en: ['Cottage cheese with herbs', 'Oat porridge', 'Boiled potatoes', 'Beetroot salad'],
+    },
+    storage: {
+      uk: 'Зберігати в темному прохолодному місці. Після відкриття — у холодильнику, щільно закритою.',
+      en: 'Store in a cool, dark place. After opening, keep refrigerated and tightly closed.',
+    },
+    shelfLife: { uk: '62 доби', en: '62 days' },
+    images: ['seed-flax', 'oil-stream-gold'],
+    variants: [
+      { id: 'flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
+      { id: 'flax-500', sku: 'VN-FLX-U-0500', volMl: 500, label: ml(500), price: 165, available: true, published: true, container: PET },
+      { id: 'bflax1', sku: 'VN-FLX-U-1000', volMl: 1000, label: l(1), price: 330, available: true, published: false, container: PET },
+      { id: 'bflax5', sku: 'VN-FLX-U-5000', volMl: 5000, label: l(5), price: 1650, available: true, published: false, container: PET },
+    ],
+  },
+  {
+    id: 'pumpkin',
+    slug: 'pumpkin-seed-oil',
+    oil: 'pumpkin',
+    processing: 'unrefined',
+    seed: 'pumpkin',
+    accent: '#5E7A3A',
+    name: { uk: 'Гарбузова олія нерафінована', en: 'Unrefined Pumpkin Seed Oil' },
+    official: { uk: 'Олія гарбузова нерафінована', en: 'Unrefined pumpkin seed oil' },
+    short: {
+      uk: 'Холодний віджим гарбузового насіння. Густа, темна, з глибоким горіховим смаком.',
+      en: 'Cold-pressed pumpkin seeds. Thick and dark, with a deep nutty taste.',
+    },
+    desc: {
+      uk: 'Гарбузову олію впізнають одразу: темний зеленувато-коричневий колір і щільний горіховий смак. Кількох крапель досить, щоб змінити характер страви — від крем-супу до ванільного морозива.',
+      en: 'Pumpkin seed oil is unmistakable: a dark green-brown colour and a dense nutty taste. A few drops are enough to change the character of a dish, from cream soup to vanilla ice cream.',
+    },
+    composition: { uk: 'Олія гарбузова нерафінована.', en: 'Unrefined pumpkin seed oil.' },
+    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    taste: {
+      uk: 'Насичений горіховий смак і аромат гарбузового насіння; колір від темно-зеленого до коричневого.',
+      en: 'A rich nutty taste and the aroma of pumpkin seeds; colour from dark green to brown.',
+    },
+    uses: {
+      uk: 'Заправка для салатів, крем-супів, пасти, різото, запечених овочів, десертів. Додавайте в готову страву.',
+      en: 'A dressing for salads, cream soups, pasta, risotto, roasted vegetables and desserts. Add to the finished dish.',
+    },
+    pairings: {
+      uk: ['Гарбузовий крем-суп', 'Салат із квасолі', 'Запечений буряк із сиром', 'Ванільне морозиво'],
+      en: ['Pumpkin cream soup', 'Bean salad', 'Roasted beetroot with cheese', 'Vanilla ice cream'],
+    },
+    storage: {
+      uk: 'Зберігати в темному прохолодному місці. Після відкриття — щільно закритою, подалі від тепла.',
+      en: 'Store in a cool, dark place. After opening, keep tightly closed and away from heat.',
+    },
+    images: ['bottle-pumpkin', 'seed-pumpkin', 'pumpkin-cut'],
+    variants: [
+      { id: 'pumpkin-200', sku: 'VN-PMP-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
+      { id: 'pumpkin-500', sku: 'VN-PMP-U-0500', volMl: 500, label: ml(500), price: 300, available: true, published: true, container: PET },
+      { id: 'bpumpkin1', sku: 'VN-PMP-U-1000', volMl: 1000, label: l(1), price: 600, available: true, published: false, container: PET },
+      { id: 'bpumpkin5', sku: 'VN-PMP-U-5000', volMl: 5000, label: l(5), price: 3000, available: true, published: false, container: PET },
+    ],
+  },
+  {
+    id: 'sesame',
+    slug: 'sesame-oil',
+    oil: 'sesame',
+    processing: 'unrefined',
+    seed: 'sesame',
+    accent: '#C8A56A',
+    name: { uk: 'Кунжутна олія нерафінована', en: 'Unrefined Sesame Oil' },
+    official: { uk: 'Олія кунжутна нерафінована', en: 'Unrefined sesame oil' },
+    short: {
+      uk: 'Холодний віджим насіння кунжуту. М’який горіховий аромат для салатів, локшини та соусів.',
+      en: 'Cold-pressed sesame seeds. A soft nutty aroma for salads, noodles and sauces.',
+    },
+    desc: {
+      uk: 'Кунжутна олія холодного віджиму світліша й делікатніша за олію зі смаженого кунжуту. Вона додає страві теплу горіхову ноту й добре поєднується з соєвим соусом, імбиром і часником.',
+      en: 'Cold-pressed sesame oil is lighter and more delicate than oil from toasted sesame. It adds a warm nutty note and pairs well with soy sauce, ginger and garlic.',
+    },
+    composition: { uk: 'Олія кунжутна нерафінована.', en: 'Unrefined sesame oil.' },
+    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    taste: {
+      uk: 'М’який горіховий смак і аромат кунжуту; світло-золотистий колір.',
+      en: 'A soft nutty taste and sesame aroma; light golden colour.',
+    },
+    uses: {
+      uk: 'Салати, локшина, рис, овочі, маринади та соуси. Найкраще розкривається в готових стравах.',
+      en: 'Salads, noodles, rice, vegetables, marinades and sauces. It is at its best in finished dishes.',
+    },
+    pairings: {
+      uk: ['Салат з огірків', 'Рисова локшина', 'Хумус', 'Запечений баклажан'],
+      en: ['Cucumber salad', 'Rice noodles', 'Hummus', 'Roasted aubergine'],
+    },
+    storage: STORAGE,
+    images: ['oil-stream-gold'],
+    variants: [
+      { id: 'sesame-200', sku: 'VN-SES-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
+      { id: 'sesame-500', sku: 'VN-SES-U-0500', volMl: 500, label: ml(500), price: 375, available: true, published: true, container: PET },
+      { id: 'bsesame1', sku: 'VN-SES-U-1000', volMl: 1000, label: l(1), price: 750, available: true, published: false, container: PET },
+      { id: 'bsesame5', sku: 'VN-SES-U-5000', volMl: 5000, label: l(5), price: 3750, available: true, published: false, container: PET },
+    ],
+  },
+  {
+    id: 'black-cumin',
+    slug: 'black-cumin-oil',
+    oil: 'cumin',
+    processing: 'unrefined',
+    seed: 'cumin',
+    accent: '#8C6B3A',
+    name: { uk: 'Олія чорного кмину нерафінована', en: 'Unrefined Black Cumin Oil' },
+    official: { uk: 'Олія чорного кмину нерафінована', en: 'Unrefined black cumin (Nigella sativa) oil' },
+    short: {
+      uk: 'Холодний віджим насіння чорного кмину. Пряна, терпка, з виразним характером — її додають краплями.',
+      en: 'Cold-pressed black cumin seeds. Spicy and tart, with a strong character — it is added drop by drop.',
+    },
+    desc: {
+      uk: 'Олія чорного кмину (Nigella sativa) має найвиразніший смак у лінійці: пряний, терпкий, із гірчинкою. Її використовують як приправу — зовсім небагато, щоб підкреслити страву.',
+      en: 'Black cumin (Nigella sativa) oil has the most pronounced taste in the range: spicy, tart, with a bitter edge. It is used like a seasoning — just a little, to lift a dish.',
+    },
+    composition: { uk: 'Олія чорного кмину нерафінована.', en: 'Unrefined black cumin oil.' },
+    method: { uk: 'Механічний холодний віджим, без рафінації.', en: 'Mechanical cold pressing, no refining.' },
+    taste: {
+      uk: 'Пряний, терпкий смак із гірчинкою та перцевою нотою; темний бурштиновий колір.',
+      en: 'A spicy, tart taste with bitterness and a peppery note; dark amber colour.',
+    },
+    uses: {
+      uk: 'Кілька крапель у салат, хумус, йогуртовий соус, до сиру чи хліба. Не нагрівайте.',
+      en: 'A few drops in a salad, hummus or yoghurt sauce, on cheese or bread. Do not heat.',
+    },
+    pairings: {
+      uk: ['Хумус', 'Йогуртовий соус', 'М’який сир', 'Мед і хліб'],
+      en: ['Hummus', 'Yoghurt sauce', 'Soft cheese', 'Honey and bread'],
+    },
+    storage: STORAGE,
+    images: ['seed-cumin', 'oil-stream-gold'],
+    variants: [
+      { id: 'cumin-200', sku: 'VN-BCM-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
+      { id: 'cumin-500', sku: 'VN-BCM-U-0500', volMl: 500, label: ml(500), price: 600, available: true, published: true, container: PET },
+      { id: 'bcumin1', sku: 'VN-BCM-U-1000', volMl: 1000, label: l(1), price: 1200, available: true, published: false, container: PET },
+      { id: 'bcumin5', sku: 'VN-BCM-U-5000', volMl: 5000, label: l(5), price: 6000, available: true, published: false, container: PET },
+    ],
+  },
+  {
+    id: 'sticks',
+    slug: 'oil-sticks',
+    oil: 'sticks',
+    processing: 'unrefined',
+    seed: null,
+    isSticks: true,
+    accent: '#C79D45',
+    name: { uk: 'Олії у стіках, 10 мл', en: 'Oil Sachets, 10 ml' },
+    official: { uk: 'Олії нерафіновані у стіках по 10 мл', en: 'Unrefined oils in 10 ml single-serve sachets' },
+    short: {
+      uk: 'Одна порція — один стік. Лляна, гарбузова, кунжутна та олія чорного кмину в компактному форматі.',
+      en: 'One serving, one sachet. Flaxseed, pumpkin seed, sesame and black cumin oil in a compact format.',
+    },
+    desc: {
+      uk: 'Стік — це 10 мл олії в герметичній порційній упаковці. Його зручно брати на роботу, у дорогу чи в подорож, а олія в невідкритому стіку не контактує з повітрям до моменту використання.',
+      en: 'A sachet holds 10 ml of oil in sealed single-serve packaging. It is easy to take to work or on a trip, and the oil in an unopened sachet has no contact with air until you use it.',
+    },
+    composition: { uk: 'Олія відповідного виду, нерафінована.', en: 'Unrefined oil of the respective kind.' },
+    method: { uk: 'Механічний холодний віджим, порційне фасування по 10 мл.', en: 'Mechanical cold pressing, packed in 10 ml single servings.' },
+    uses: {
+      uk: 'Одна порція для салату, каші чи супу. Зручно для сніданків, обідів поза домом і подорожей.',
+      en: 'One serving for a salad, porridge or soup. Handy for breakfasts, lunches away from home and travel.',
+    },
+    benefits: {
+      uk: ['Компактний — поміщається в кишеню чи ланчбокс', 'Точна порція 10 мл без ложок і мірних склянок', 'Зручно брати із собою', 'Кожна порція запакована окремо'],
+      en: ['Compact — fits a pocket or lunchbox', 'A precise 10 ml serving, no spoons or measuring', 'Easy to carry', 'Each serving is sealed individually'],
+    },
+    storage: STORAGE,
+    images: ['sticks'],
+    variants: [
+      { id: 'flax', sku: 'VN-STK-FLX-10', volMl: 10, label: { uk: 'Лляна, 1 стік', en: 'Flaxseed, 1 sachet' }, price: 20, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'pumpkin', sku: 'VN-STK-PMP-10', volMl: 10, label: { uk: 'Гарбузова, 1 стік', en: 'Pumpkin seed, 1 sachet' }, price: 30, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'sesame', sku: 'VN-STK-SES-10', volMl: 10, label: { uk: 'Кунжутна, 1 стік', en: 'Sesame, 1 sachet' }, price: 25, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'cumin', sku: 'VN-STK-BCM-10', volMl: 10, label: { uk: 'Чорний кмин, 1 стік', en: 'Black cumin, 1 sachet' }, price: 50, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'set', sku: 'VN-STK-SET-4', volMl: 40, label: { uk: 'Набір «4 олії», 4 стіки', en: '“4 Oils” set, 4 sachets' }, price: 130, available: true, published: true, container: { uk: '4 стіки по 10 мл', en: '4 sachets, 10 ml each' } },
+    ],
+    // Оптові рівні цін чинного сайту (від 200 / 500 / 1000 стіків) — збережені, на сайті не застосовуються.
+    legacyTiers: { thresholds: [200, 500, 1000], flax: [12, 11, 10], cumin: [27, 25, 24], pumpkin: [18, 17, 16], sesame: [16, 15, 14] },
+  },
+];
+
+export const categories = [
+  { id: 'all', name: { uk: 'Усі товари', en: 'All products' } },
+  { id: 'unrefined', name: { uk: 'Нерафіновані олії', en: 'Unrefined oils' } },
+  { id: 'refined', name: { uk: 'Рафіновані олії', en: 'Refined oils' } },
+  { id: 'sticks', name: { uk: 'Олії у стіках', en: 'Oil Sachets' } },
+  { id: 'large', name: { uk: 'Великі об’єми', en: 'Large volumes' } },
+];
+
+export const oilNames = {
+  sunflower: { uk: 'Соняшникова', en: 'Sunflower' },
+  flax: { uk: 'Лляна', en: 'Flaxseed' },
+  pumpkin: { uk: 'Гарбузова', en: 'Pumpkin seed' },
+  sesame: { uk: 'Кунжутна', en: 'Sesame' },
+  cumin: { uk: 'Чорного кмину', en: 'Black cumin' },
+  sticks: { uk: 'У стіках', en: 'Sachets' },
+};
+
+export const processingNames = {
+  unrefined: { uk: 'Нерафінована, холодний віджим', en: 'Unrefined, cold-pressed' },
+  refined: { uk: 'Рафінована', en: 'Refined' },
+};
+
+export function publishedVariants(p) {
+  return p.variants.filter((v) => v.published);
+}
+
+export function productCategories(p) {
+  const c = ['all'];
+  if (p.isSticks) c.push('sticks');
+  else c.push(p.processing);
+  if (publishedVariants(p).some((v) => v.volMl >= 5000)) c.push('large');
+  return c;
+}
+
+// Плоска мапа id варіанта → дані для кошика й серверної перевірки.
+export function variantIndex() {
+  const idx = {};
+  for (const p of products) {
+    for (const v of p.variants) {
+      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: p.images[0], isSticks: !!p.isSticks };
+    }
+  }
+  return idx;
+}
+
+export function isPurchasable(v) {
+  return !!(v && v.published && v.available && typeof v.price === 'number' && v.price > 0);
+}

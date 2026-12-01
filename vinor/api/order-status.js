@@ -1,0 +1,24 @@
+// Статус замовлення для сторінок результату. Для оплати карткою статус звіряється з Portmone на сервері.
+import { send, rpc, clean, publicOrder, portmoneReady, portmoneStatus, notifyManager } from './_lib.js';
+export async function refreshPayment(order, hint) {
+  if (order.payment_method !== 'card' || order.payment_status === 'paid' || !portmoneReady()) return order;
+  const st = await portmoneStatus(order);
+  let next = st.status;
+  if (next === 'pending' && hint === 'f') next = 'cancelled';
+  if (next === 'pending' && order.payment_status === 'cancelled') next = 'cancelled';
+  if (next === order.payment_status) return order;
+  const upd = await rpc('vinor_set_payment', { p_number: order.number, p_status: next, p_data: st.data });
+  if (upd?.became_paid) await notifyManager(`✅ Оплачено замовлення ${order.number}: ${order.total} грн (Portmone)`);
+  return upd?.order || order;
+}
+export default async function handler(req, res) {
+  const u = new URL(req.url, 'http://x');
+  const n = clean(u.searchParams.get('n'), 40), k = clean(u.searchParams.get('k'), 80);
+  if (!n || !k) return send(res, 400, { ok: false });
+  try {
+    let order = await rpc('vinor_get_order', { p_number: n, p_token: k });
+    if (!order) return send(res, 404, { ok: false });
+    try { order = await refreshPayment(order); } catch (e) { console.error('status', e.message); }
+    send(res, 200, { ok: true, order: publicOrder(order) });
+  } catch (e) { send(res, e.code === 'storage' ? 503 : 500, { ok: false, code: 'server' }); }
+}

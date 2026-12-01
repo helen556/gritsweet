@@ -1,0 +1,94 @@
+{
+ "bottle-pumpkin": [
+  460,
+  960
+ ],
+ "bottle-sunflower-refined": [
+  610,
+  1004
+ ],
+ "bottle-sunflower-unrefined": [
+  460,
+  980
+ ],
+ "hero-final-en": [
+  1920,
+  1080
+ ],
+ "hero-final-uk": [
+  1920,
+  1080
+ ],
+ "hero-first": [
+  1920,
+  1080
+ ],
+ "hero-m-final": [
+  864,
+  1080
+ ],
+ "oil-stream-gold": [
+  1200,
+  1500
+ ],
+ "oil-stream-green": [
+  1200,
+  1800
+ ],
+ "prod-bigbags": [
+  1086,
+  1448
+ ],
+ "prod-hall": [
+  1448,
+  1086
+ ],
+ "prod-intake": [
+  1086,
+  1448
+ ],
+ "prod-line": [
+  1086,
+  1448
+ ],
+ "prod-warehouse": [
+  800,
+  1280
+ ],
+ "pumpkin-cut": [
+  736,
+  1308
+ ],
+ "pumpkins": [
+  720,
+  1280
+ ],
+ "seed-cumin": [
+  720,
+  960
+ ],
+ "seed-flax": [
+  777,
+  920
+ ],
+ "seed-pumpkin": [
+  1080,
+  1920
+ ],
+ "seed-sunflower-kernels": [
+  1200,
+  1800
+ ],
+ "seed-sunflower": [
+  563,
+  1000
+ ],
+ "sticks-en": [
+  1032,
+  1080
+ ],
+ "sticks-uk": [
+  850,
+  910
+ ]
+}
