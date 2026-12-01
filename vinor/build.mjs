@@ -79,13 +79,12 @@ ${ld}
 </head>
 <body data-page="${p.key}" data-lang="${lang}">
 <a class="skip" href="#main">${t.a11y.skip}</a>
+<div class="topbar${p.over ? ' topbar--over' : ''}"><div class="wrap topbar__in"><span class="topbar__c"><a href="tel:${site.phoneHref}">${site.phone}</a><a href="mailto:${site.email}" class="topbar__mail">${site.email}</a></span><span class="topbar__r">${langSeg}${curSeg}</span></div></div>
 <header class="hdr${p.over ? ' hdr--over' : ''}" id="hdr">
   <div class="wrap hdr__in">
     <a class="logo" href="${u('/')}" aria-label="VINOR — ${t.nav.home}">VINOR</a>
     <nav class="nav" aria-label="${t.a11y.mainNav}">${navHtml}</nav>
     <div class="tools">
-      ${langSeg}
-      ${curSeg}
       <button class="icon-btn" type="button" data-search-open aria-label="${t.a11y.search}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <a class="icon-btn" href="${u('/cart/')}" aria-label="${t.nav.cart}" id="cart-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.5H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span class="badge" data-cart-count hidden>0</span></a>
       <button class="icon-btn burger" type="button" data-menu-open aria-label="${t.a11y.menu}" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
@@ -95,7 +94,6 @@ ${ld}
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__top"><a class="logo" href="${u('/')}">VINOR</a><button class="icon-btn" type="button" data-menu-close aria-label="${t.a11y.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <nav aria-label="${t.a11y.mainNav}">${navHtml}</nav>
-  <div class="drawer__row">${langSeg}${curSeg}</div>
   <p><a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a></p>
 </div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="${t.a11y.search}">
