@@ -266,7 +266,7 @@ ${ukraineBlock()}
   <div class="wrap split split--top">
     <div class="a stack rv" style="--gap:20px"><p class="eyebrow">${T('Хто ми', 'Who we are')}</p><h2 class="h2">${T('Виробник, а не посередник', 'A producer, not a reseller')}</h2></div>
     <div class="b prose rv" style="--d:.1s">
-      <p class="lead">${T('ТОВ «ВІНОР» виготовляє рослинні олії на власній виробничій площадці в Одесі. Продукцію випускаємо за власними технічними умовами', 'VINOR LLC makes vegetable oils at its own production site in Odesa. Our products are made to our own technical specification')} ${TU} ${T('«Олії рослинні».', '“Vegetable Oils”.')}</p>
+      <p class="lead">${T('ТОВ «ВІНОР» виготовляє рослинні олії на власній виробничій площадці в Одесі. Нерафіновані олії холодного пресування випускаємо за власними технічними умовами', 'VINOR LLC makes vegetable oils at its own production site in Odesa. Our unrefined cold-pressed oils are made to our own technical specification')} ${TU} ${T('«Олії рослинні».', '“Vegetable Oils”.')}</p>
       <p>${T('Основа лінійки — нерафіновані олії холодного віджиму: соняшникова, лляна, гарбузова, кунжутна та олія чорного кмину. Для щоденного приготування пропонуємо рафіновану соняшникову олію.', 'The core of the range is unrefined cold-pressed oils: sunflower, flaxseed, pumpkin seed, sesame and black cumin. For everyday cooking we offer refined sunflower oil.')}</p>
       <p>${T('Ми працюємо з роздрібними покупцями через цей сайт, а також із магазинами, торговельними мережами, закладами харчування та іншими оптовими покупцями.', 'We serve retail customers through this website and also work with shops, retail chains, food-service businesses and other wholesale buyers.')}</p>
     </div>
@@ -335,7 +335,7 @@ ${ukraineBlock()}
 <section class="sec">
   <div class="wrap split">
     <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Нормативна база', 'Standards')}</p><h2 class="h2">${T('Працюємо за власними ТУ', 'Made to our own specification')}</h2></div>
-    <div class="b prose rv" style="--d:.1s"><p class="lead">${T('Продукцію VINOR виготовляємо за технічними умовами', 'VINOR products are made to the technical specification')} ${TU} ${T('«Олії рослинні».', '“Vegetable Oils”.')}</p><p>${T('Умови зберігання та строк придатності кожного продукту зазначено на етикетці й у картці товару.', 'Storage conditions and shelf life for each product are stated on the label and on the product page.')}</p><p><a class="link" href="${u('/catalog/')}">${t.c.toCatalog}</a></p></div>
+    <div class="b prose rv" style="--d:.1s"><p class="lead">${T('Нерафіновані олії холодного пресування VINOR виготовляємо за технічними умовами', 'VINOR unrefined cold-pressed oils are made to the technical specification')} ${TU} ${T('«Олії рослинні».', '“Vegetable Oils”.')}</p><p>${T('Умови зберігання та строк придатності кожного продукту зазначено на етикетці й у картці товару.', 'Storage conditions and shelf life for each product are stated on the label and on the product page.')}</p><p><a class="link" href="${u('/catalog/')}">${t.c.toCatalog}</a></p></div>
   </div>
 </section>`,
   });
