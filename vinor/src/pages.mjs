@@ -58,23 +58,13 @@ export function buildPages(c) {
       <source data-src="/video/hero-${lang}.webm" type="video/webm">
       <source data-src="/video/hero-${lang}.mp4" type="video/mp4">
     </video>
-    <video class="hero__mv" muted playsinline preload="metadata" poster="/img/hero-first.webp" data-final="/img/hero-m-final.webp" aria-hidden="true" hidden>
-      <source data-src="/video/hero-m.webm" type="video/webm">
-      <source data-src="/video/hero-m.mp4" type="video/mp4">
-    </video>
     <div class="hero__cta">
       <a class="btn btn--gold" href="${u('/catalog/')}">${t.c.toCatalog}</a>
       <a class="btn btn--ghost" href="${u('/production/')}">${t.c.toProduction}</a>
     </div>
     <span class="hero__scroll" aria-hidden="true"></span>
   </div>
-  <div class="hero__m">
-    <p class="hero__brand" aria-hidden="true">VINOR</p>
-    <p class="hero__slogan" aria-hidden="true">${t.slogan}</p>
-    <hr class="rule">
-    <p class="hero__sub" aria-hidden="true">${t.sub}</p>
-    <div class="hero__btns"><a class="btn btn--gold" href="${u('/catalog/')}">${t.c.toCatalog}</a><a class="btn btn--ghost" href="${u('/production/')}">${t.c.toProduction}</a></div>
-  </div>
+  <div class="hero__m"><div class="hero__btns"><a class="btn btn--gold" href="${u('/catalog/')}">${t.c.toCatalog}</a><a class="btn btn--ghost" href="${u('/production/')}">${t.c.toProduction}</a></div></div>
 </section>
 
 <section class="sec">

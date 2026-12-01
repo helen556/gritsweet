@@ -357,15 +357,13 @@
   /* ── Головна заставка ── */
   (function () {
     var hero = $('#hero'); if (!hero) return;
-    var mobile = window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)').matches;
-    var vd = $('.hero__d', hero), vm = $('.hero__mv', hero), v = mobile ? vm : vd, other = mobile ? vd : vm;
-    other.remove(); v.hidden = false;
+    var v = $('.hero__d', hero);
     var finalAt = parseFloat(hero.dataset.finalAt) || 9, done = false;
     function finish() { if (done) return; done = true; hero.classList.add('is-final'); }
     function still() { var im = new Image(); im.alt = ''; im.src = v.dataset.final; im.className = v.className; v.replaceWith(im); finish(); }
     if (reduce || (navigator.connection && navigator.connection.saveData)) return still();
     $$('source', v).forEach(function (s) { s.src = s.dataset.src; });
-    v.addEventListener('timeupdate', function () { if (!mobile && v.currentTime >= finalAt) finish(); });
+    v.addEventListener('timeupdate', function () { if (v.currentTime >= finalAt) finish(); });
     v.addEventListener('ended', finish);
     v.addEventListener('error', still, true);
     v.load();
