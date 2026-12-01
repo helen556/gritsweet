@@ -1,8 +1,4 @@
 {
- "bottle-pumpkin": [
-  460,
-  960
- ],
  "bottle-sunflower-refined": [
   610,
   1004
@@ -90,5 +86,25 @@
  "sticks-uk": [
   850,
   910
+ ],
+ "bottle-pumpkin-200": [
+  1024,
+  1536
+ ],
+ "bottle-pumpkin-500": [
+  1024,
+  1536
+ ],
+ "bottle-flax-200": [
+  1024,
+  1536
+ ],
+ "bottle-flax-500": [
+  1024,
+  1536
+ ],
+ "bottle-cumin-500": [
+  1024,
+  1536
  ]
 }

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { products, categories, oilNames, processingNames, publishedVariants, productCategories, isPurchasable, TU } from './catalog.mjs';
+import { products, categories, oilNames, processingNames, publishedVariants, productCategories, isPurchasable, TU, IMAGE_BG } from './catalog.mjs';
 import { seeds } from './seeds.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,7 +20,7 @@ export function buildPages(c) {
   const priceHtml = (v) => (typeof v.price === 'number' ? `<span class="price" data-uah="${v.price}">${money(v.price)}</span>` : `<span class="price price--ask">${t.c.askPrice}</span>`);
   const stockHtml = (v) => (typeof v.price !== 'number' ? '' : v.available ? `<span class="stock">${t.c.inStock}</span>` : `<span class="stock stock--no">${t.c.outStock}</span>`);
   const defVariant = (p) => publishedVariants(p).find(isPurchasable) || publishedVariants(p)[0];
-  const BOTTLE_BG = { 'bottle-pumpkin': '#e9ccbb', 'bottle-sunflower-refined': '#fdfdfd', 'bottle-sunflower-unrefined': '#121213' };
+  const BOTTLE_BG = IMAGE_BG;
   const isBottleShot = (n) => n in BOTTLE_BG;
   const bgAttr = (n) => (isBottleShot(n) ? ` style="background:${BOTTLE_BG[n]}"` : '');
 
@@ -28,7 +28,7 @@ export function buildPages(c) {
     const vs = publishedVariants(p);
     const d = defVariant(p);
     const min = Math.min(...vs.filter(isPurchasable).map((v) => v.price), Infinity);
-    const image = pimg(p.images[0]);
+    const image = pimg(d.img || p.images[0]);
     return `<article class="card rv" data-card data-cats="${productCategories(p).join(' ')}" data-oil="${p.oil}" data-min="${isFinite(min) ? min : ''}" data-vols="${vs.map((v) => v.volMl).join(' ')}" data-buyable="${vs.some(isPurchasable)}">
   <a class="card__img" href="${u('/catalog/' + p.slug + '/')}" tabindex="-1" aria-hidden="true"${bgAttr(image)}>${img(image, '', { cls: isBottleShot(image) ? 'contain' : '', sizes: '(max-width: 560px) 100vw, (max-width: 980px) 50vw, 33vw' })}<span class="card__tag${p.processing === 'refined' ? ' card__tag--ref' : ''}">${p.isSticks ? T('Стік 10 мл', '10 ml sachet') : p.processing === 'refined' ? T('Рафінована', 'Refined') : T('Холодний віджим', 'Cold-pressed')}</span></a>
   <div class="card__body">
@@ -189,7 +189,7 @@ ${ukraineBlock()}
     const vs = publishedVariants(p);
     const d = defVariant(p);
     const path = `/catalog/${p.slug}/`;
-    const imgs = p.images.map(pimg);
+    const imgs = [...new Set([d.img, ...vs.map((v) => v.img), ...p.images].filter(Boolean))].map(pimg);
     const rows = [
       [t.spec.official, L(p.official)],
       [t.spec.processing, p.isSticks ? T('Нерафіновані олії холодного віджиму', 'Unrefined cold-pressed oils') : L(processingNames[p.processing])],

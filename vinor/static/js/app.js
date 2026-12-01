@@ -119,6 +119,11 @@
     var ab = $('[data-add]', box); ab.dataset.add = b.dataset.v; ab.disabled = !v.ok;
     var sku = $('[data-sku-slot]', box); if (sku) sku.textContent = v.sku;
     var ask = $('[data-ask-slot]', box); if (ask) ask.hidden = v.ok;
+    if (v.big) {
+      var th = $('[data-thumb="' + v.big + '"]', box);
+      if (th) th.click();
+      else { var ci = $('.card__img img', box); if (ci) { ci.removeAttribute('srcset'); ci.src = '/img/' + v.big + '-sm.webp'; ci.classList.toggle('contain', !!v.bg); ci.parentNode.style.background = v.bg; } }
+    }
     paintPrices(box);
     track('select_item', { item_id: v.sku, item_name: v.n, item_variant: v.l });
   });

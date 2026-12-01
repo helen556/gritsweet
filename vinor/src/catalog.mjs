@@ -146,10 +146,10 @@ export const products = [
       en: 'Store in a cool, dark place. After opening, keep refrigerated and tightly closed.',
     },
     shelfLife: { uk: '62 доби', en: '62 days' },
-    images: ['seed-flax', 'oil-stream-gold'],
+    images: ['bottle-flax-500', 'seed-flax', 'oil-stream-gold'],
     variants: [
-      { id: 'flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'flax-500', sku: 'VN-FLX-U-0500', volMl: 500, label: ml(500), price: 165, available: true, published: true, container: PET },
+      { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
+      { id: 'flax-500', img: 'bottle-flax-500', sku: 'VN-FLX-U-0500', volMl: 500, label: ml(500), price: 165, available: true, published: true, container: PET },
       { id: 'bflax1', sku: 'VN-FLX-U-1000', volMl: 1000, label: l(1), price: 330, available: true, published: false, container: PET },
       { id: 'bflax5', sku: 'VN-FLX-U-5000', volMl: 5000, label: l(5), price: 1650, available: true, published: false, container: PET },
     ],
@@ -189,10 +189,10 @@ export const products = [
       uk: 'Зберігати в темному прохолодному місці. Після відкриття — щільно закритою, подалі від тепла.',
       en: 'Store in a cool, dark place. After opening, keep tightly closed and away from heat.',
     },
-    images: ['bottle-pumpkin', 'seed-pumpkin', 'pumpkin-cut'],
+    images: ['bottle-pumpkin-500', 'seed-pumpkin', 'pumpkin-cut'],
     variants: [
-      { id: 'pumpkin-200', sku: 'VN-PMP-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'pumpkin-500', sku: 'VN-PMP-U-0500', volMl: 500, label: ml(500), price: 300, available: true, published: true, container: PET },
+      { id: 'pumpkin-200', img: 'bottle-pumpkin-200', sku: 'VN-PMP-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
+      { id: 'pumpkin-500', img: 'bottle-pumpkin-500', sku: 'VN-PMP-U-0500', volMl: 500, label: ml(500), price: 300, available: true, published: true, container: PET },
       { id: 'bpumpkin1', sku: 'VN-PMP-U-1000', volMl: 1000, label: l(1), price: 600, available: true, published: false, container: PET },
       { id: 'bpumpkin5', sku: 'VN-PMP-U-5000', volMl: 5000, label: l(5), price: 3000, available: true, published: false, container: PET },
     ],
@@ -269,10 +269,10 @@ export const products = [
       en: ['Hummus', 'Yoghurt sauce', 'Soft cheese', 'Honey and bread'],
     },
     storage: STORAGE,
-    images: ['seed-cumin', 'oil-stream-gold'],
+    images: ['bottle-cumin-500', 'seed-cumin', 'oil-stream-gold'],
     variants: [
       { id: 'cumin-200', sku: 'VN-BCM-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'cumin-500', sku: 'VN-BCM-U-0500', volMl: 500, label: ml(500), price: 600, available: true, published: true, container: PET },
+      { id: 'cumin-500', img: 'bottle-cumin-500', sku: 'VN-BCM-U-0500', volMl: 500, label: ml(500), price: 600, available: true, published: true, container: PET },
       { id: 'bcumin1', sku: 'VN-BCM-U-1000', volMl: 1000, label: l(1), price: 1200, available: true, published: false, container: PET },
       { id: 'bcumin5', sku: 'VN-BCM-U-5000', volMl: 5000, label: l(5), price: 6000, available: true, published: false, container: PET },
     ],
@@ -319,6 +319,12 @@ export const products = [
   },
 ];
 
+// Фон під фото пляшок (щоб фото вписувалося в рамку без обрізання).
+export const IMAGE_BG = {
+  'bottle-sunflower-refined': '#fdfdfd', 'bottle-sunflower-unrefined': '#121213',
+  'bottle-pumpkin-200': '#0b0a08', 'bottle-pumpkin-500': '#0b0a08', 'bottle-flax-200': '#0b0a08', 'bottle-flax-500': '#0b0a08', 'bottle-cumin-500': '#0b0a08',
+};
+
 export const categories = [
   { id: 'all', name: { uk: 'Усі товари', en: 'All products' } },
   { id: 'unrefined', name: { uk: 'Нерафіновані олії', en: 'Unrefined oils' } },
@@ -358,7 +364,7 @@ export function variantIndex() {
   const idx = {};
   for (const p of products) {
     for (const v of p.variants) {
-      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: p.images[0], isSticks: !!p.isSticks };
+      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: v.img || p.images[0], isSticks: !!p.isSticks };
     }
   }
   return idx;

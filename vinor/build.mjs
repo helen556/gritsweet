@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, cpSync, rmSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from './src/site.mjs';
-import { products, variantIndex, isPurchasable, publishedVariants } from './src/catalog.mjs';
+import { products, variantIndex, isPurchasable, publishedVariants, IMAGE_BG } from './src/catalog.mjs';
 import { ui } from './src/ui.mjs';
 import { buildPages } from './src/pages.mjs';
 
@@ -163,7 +163,7 @@ for (const lang of LANGS) {
     if (!v.published) continue;
     variants[id] = {
       n: c.L(v.productName), l: c.L(v.label), p: v.price, ok: isPurchasable(v), av: v.available, sku: v.sku,
-      img: '/img/' + c.pimg(v.image) + '-sm.webp', url: c.u('/catalog/' + v.slug + '/'), pid: v.productId, vol: v.volMl,
+      img: '/img/' + c.pimg(v.image) + '-sm.webp', url: c.u('/catalog/' + v.slug + '/'), pid: v.productId, vol: v.volMl, big: v.img ? c.pimg(v.img) : '', bg: v.img ? IMAGE_BG[v.img] || '' : '',
     };
   }
   const search = products.map((p) => ({ n: c.L(p.name), s: c.L(p.short), url: c.u('/catalog/' + p.slug + '/'), from: Math.min(...publishedVariants(p).filter((v) => v.price).map((v) => v.price), Infinity) }));
