@@ -464,7 +464,7 @@ ${ukraineBlock()}
 </section>
 <section class="sec white" id="request">
   <div class="wrap split split--top">
-    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Комерційний запит', 'Commercial request')}</p><h2 class="h2">${T('Розкажіть, що вам потрібно', 'Tell us what you need')}</h2><p class="lead">${T('Ціни, мінімальні обсяги та умови постачання менеджер повідомить у відповідь на запит.', 'A manager will reply with prices, minimum volumes and supply terms.')}</p><p>${site.phone}<br><a href="mailto:${site.email}">${site.email}</a></p></div>
+    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Комерційний запит', 'Commercial request')}</p><h2 class="h2">${T('Розкажіть, що вам потрібно', 'Tell us what you need')}</h2><p class="lead">${T('Ціни, мінімальні обсяги та умови постачання менеджер повідомить у відповідь на запит.', 'A manager will reply with prices, minimum volumes and supply terms.')}</p><p>${site.phone}<br>${site.phone2}<br><a href="mailto:${site.email}">${site.email}</a></p></div>
     <div class="b rv" style="--d:.1s">
       <form class="form" id="ws-form" novalidate>
         <div class="field"><label for="ws-company">${T('Назва компанії', 'Company name')} *</label><input id="ws-company" name="company" required autocomplete="organization" maxlength="160"></div>
@@ -490,7 +490,7 @@ ${ukraineBlock()}
   /* ───────── Контакти ───────── */
   const reqRows = [
     [t.req.name, L(site.companyFull)], [t.req.edrpou, site.edrpou], [t.req.addr, L(site.address)],
-    [t.req.phone, `<a href="tel:${site.phoneHref}">${site.phone}</a>`], [t.req.email, `<a href="mailto:${site.email}">${site.email}</a>`],
+    [t.req.phone, `<a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="tel:${site.phone2Href}">${site.phone2}</a>`], [t.req.email, `<a href="mailto:${site.email}">${site.email}</a>`],
     site.hours && [T('Графік роботи', 'Working hours'), L(site.hours)],
     [t.req.iban, site.iban], [t.req.bank, L(site.bank)],
   ].filter(Boolean);
@@ -504,7 +504,7 @@ ${ukraineBlock()}
 <section class="sec--tight" style="padding-top:0">
   <div class="wrap split split--top">
     <div class="a stack rv" style="--gap:26px">
-      <div><p class="eyebrow">${t.req.phone}</p><p class="h3" style="margin-top:8px"><a href="tel:${site.phoneHref}" style="text-decoration:none">${site.phone}</a></p></div>
+      <div><p class="eyebrow">${t.req.phone}</p><p class="h3" style="margin-top:8px"><a href="tel:${site.phoneHref}" style="text-decoration:none">${site.phone}</a></p><p class="h3" style="margin-top:6px"><a href="tel:${site.phone2Href}" style="text-decoration:none">${site.phone2}</a></p></div>
       <div><p class="eyebrow">${t.req.email}</p><p class="h3" style="margin-top:8px"><a href="mailto:${site.email}" style="text-decoration:none">${site.email}</a></p></div>
       <div><p class="eyebrow">${T('Адреса', 'Address')}</p><p style="margin-top:8px">${L(site.address)}</p></div>
       <p><a class="btn" href="${u('/wholesale/')}#request">${T('Оптовий запит', 'Wholesale request')}</a></p>

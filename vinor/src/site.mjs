@@ -17,6 +17,8 @@ export const site = {
   bank: { uk: 'АТ «ОТП Банк»', en: 'OTP Bank JSC' },
   phone: '+38 (095) 021-34-53',
   phoneHref: '+380950213453',
+  phone2: '+38 (075) 406-97-21',
+  phone2Href: '+380754069721',
   email: 'vinor.trade@gmail.com',
   hours: null, // графік роботи не надано — блок не показується, доки не заповнено
   tu: 'ТУ У 10.4-46365845-001:2026',
