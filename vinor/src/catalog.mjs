@@ -18,8 +18,8 @@ const LOOK = {
   uk: 'Прозора; допускається легке помутніння та незначний осад.',
   en: 'Clear; slight cloudiness and minor sediment are permitted.',
 };
-const PET = { uk: 'ПЕТ-пляшка', en: 'PET bottle' };
-const CAN = { uk: 'ПЕТ-каністра', en: 'PET canister' };
+const PET = { uk: 'Пластикова пляшка', en: 'Plastic bottle' };
+const CAN = { uk: 'Пластикова тара', en: 'Plastic container' };
 
 const ml = (n) => ({ uk: `${n} мл`, en: `${n} ml` });
 const l = (n) => ({ uk: `${n} л`, en: `${n} L` });
@@ -149,7 +149,8 @@ export const products = [
       en: ['Cottage cheese with herbs', 'Oat porridge', 'Boiled potatoes', 'Beetroot salad'],
     },
     storage: STORAGE,
-    // Строк придатності не публікується: у ТУ — 1 рік у пляшках, раніше називали 62 доби. Потрібне підтвердження.
+    // Строк придатності лляної олії — 62 доби, як на етикетці (підтверджено замовником 02.12.2026); решта олій — 1 рік за ТУ.
+    shelfLife: { uk: '62 доби', en: '62 days' },
     images: ['bottle-flax-500', 'seed-flax', 'oil-stream-gold'],
     variants: [
       { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },

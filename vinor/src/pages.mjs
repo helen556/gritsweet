@@ -290,7 +290,7 @@ ${ukraineBlock()}
     [T('Очищення насіння', 'Seed cleaning'), T('Лінія очищення відділяє домішки, пил і лушпиння. Чисте насіння — перша умова чистого смаку.', 'The cleaning line removes impurities, dust and husk. Clean seed is the first condition for a clean taste.'), 'prod-line'],
     [T('Механічний віджим', 'Mechanical pressing'), T('Олію відтискають механічно. Для нерафінованих олій на цьому обробка по суті завершується — тому вони зберігають смак і аромат насіння.', 'The oil is pressed out mechanically. For unrefined oils, processing essentially ends here — which is why they keep the taste and aroma of the seed.'), 'oil-stream-green'],
     [T('Рафінація — лише для рафінованої олії', 'Refining — for refined oil only'), T('Рафінована соняшникова олія проходить додаткове очищення й стає прозорою, з нейтральним смаком.', 'Refined sunflower oil goes through additional purification and becomes clear, with a neutral taste.'), null],
-    [T('Фасування', 'Packing'), T('Готову олію фасуємо в пляшки, каністри та порційні стіки по 10 мл і маркуємо.', 'The finished oil is packed into bottles, canisters and 10 ml single-serve sachets and labelled.'), null],
+    [T('Фасування', 'Packing'), T('Готову олію фасуємо в пластикові пляшки та порційні стіки по 10 мл і маркуємо.', 'The finished oil is packed into plastic bottles and 10 ml single-serve sachets and labelled.'), null],
     [T('Зберігання та відправлення', 'Storage and dispatch'), T('Сировину й готову продукцію зберігаємо на складі на піддонах, а замовлення готуємо до відправлення перевізником.', 'Raw material and finished goods are stored in the warehouse on pallets, and orders are prepared for dispatch by carrier.'), 'prod-warehouse'],
   ];
   const galleryItems = [
