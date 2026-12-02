@@ -178,6 +178,55 @@ for (const lang of LANGS) {
   writeFileSync(join(out, 'js', `catalog.${lang}.js`), 'window.VN=' + JSON.stringify(VN) + ';');
 }
 
+// Товарний фід Google Merchant Center: будується з каталогу під час кожної збірки.
+// У фід потрапляють лише опубліковані позиції з ціною. GTIN додається, щойно його вписано в каталог (поле gtin варіанта).
+{
+  const c = ctxFor('uk');
+  const x = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
+  const idx = variantIndex();
+  const measure = (ml) => (ml >= 1000 ? `${ml / 1000} l` : `${ml} ml`);
+  const items = [];
+  for (const p of products) {
+    for (const pv of publishedVariants(p)) {
+      const v = idx[pv.id];
+      if (typeof v.price !== 'number') continue;
+      const desc = [c.L(p.desc), p.uses && c.L(p.uses), `Склад: ${c.L(p.composition)}`, `Спосіб виробництва: ${c.L(p.method)}`, `Об’єм: ${c.L(v.label)}. Тара: ${c.L(v.container)}.`, `Виробник: ${c.L(site.company)}, Україна.`].filter(Boolean).join(' ');
+      const image = c.pimg(v.feedImage);
+      const extra = [...new Set(p.images.map(c.pimg))].filter((i) => i !== image).slice(0, 5);
+      items.push(`<item>
+<g:id>${x(v.sku)}</g:id>
+<g:item_group_id>${x('VN-' + p.id.toUpperCase())}</g:item_group_id>
+<g:title>${x(v.feedTitle.slice(0, 150))}</g:title>
+<g:description>${x(desc.slice(0, 5000))}</g:description>
+<g:link>${x(site.origin + '/catalog/' + p.slug + '/?v=' + encodeURIComponent(v.id))}</g:link>
+<g:image_link>${x(site.origin + '/img/' + image + '.webp')}</g:image_link>
+${extra.map((i) => `<g:additional_image_link>${x(site.origin + '/img/' + i + '.webp')}</g:additional_image_link>`).join('\n')}
+<g:availability>${v.available ? 'in_stock' : 'out_of_stock'}</g:availability>
+<g:price>${v.price.toFixed(2)} UAH</g:price>
+<g:brand>VINOR</g:brand>
+${v.gtin ? `<g:gtin>${x(v.gtin)}</g:gtin>` : '<g:identifier_exists>no</g:identifier_exists>'}
+<g:condition>new</g:condition>
+<g:google_product_category>Food, Beverages &amp; Tobacco &gt; Food Items &gt; Cooking &amp; Baking Ingredients &gt; Cooking Oils</g:google_product_category>
+<g:product_type>${x(p.isSticks ? 'Олії > Олії у стіках' : p.processing === 'refined' ? 'Олії > Рафіновані олії' : 'Олії > Нерафіновані олії холодного віджиму')}</g:product_type>
+<g:size>${x(c.L(v.label))}</g:size>
+${v.id === 'set' ? '' : `<g:unit_pricing_measure>${measure(v.volMl)}</g:unit_pricing_measure>\n<g:unit_pricing_base_measure>${v.volMl >= 1000 ? '1 l' : '100 ml'}</g:unit_pricing_base_measure>`}
+</item>`.replace(/\n{2,}/g, '\n'));
+    }
+  }
+  mkdirSync(join(out, 'feed'), { recursive: true });
+  writeFileSync(join(out, 'feed', 'google.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>VINOR — олії власного виробництва</title>
+<link>${site.origin}/</link>
+<description>Товарний фід VINOR для Google Merchant Center. Країна: Україна, мова: українська, валюта: UAH.</description>
+${items.join('\n')}
+</channel>
+</rss>
+`);
+  console.log(`Merchant feed: ${items.length} items`);
+}
+
 // sitemap.xml і robots.txt
 const paths = [...new Set(urls.map((x) => x.path))];
 const sm = `<?xml version="1.0" encoding="UTF-8"?>

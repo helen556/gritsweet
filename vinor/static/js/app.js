@@ -134,6 +134,8 @@
       $$('[data-thumb]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     });
   });
+  // Посилання з фіда Google ведуть на конкретний варіант: /catalog/<товар>/?v=<id>
+  if (page === 'product') { var want = new URLSearchParams(location.search).get('v'); var wb = want && $('.vol[data-v="' + want.replace(/[^a-z0-9-]/gi, '') + '"]'); if (wb && wb.getAttribute('aria-pressed') !== 'true') wb.click(); }
   if (page === 'product') { var pv = VN.variants[($('[data-add]') || {}).dataset.add]; if (pv) track('view_item', { item_id: pv.sku, item_name: pv.n, value: pv.p || 0, currency: 'UAH' }); }
 
   /* ── Фільтри каталогу ── */

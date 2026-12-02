@@ -196,12 +196,19 @@ ${ukraineBlock()}
       [t.spec.maker, `${L(site.company)}, ${L(site.address)}`],
     ].filter(Boolean);
     const related = products.filter((x) => x.id !== p.id).slice(0, 3);
-    const offers = vs.filter((v) => typeof v.price === 'number').map((v) => ({ '@type': 'Offer', sku: v.sku, name: `${L(p.name)}, ${L(v.label)}`, price: v.price.toFixed(2), priceCurrency: 'UAH', availability: v.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: site.origin + u(path) }));
+    // Schema.org: група товарів із варіантами (об'єм / вид), кожен зі своєю пропозицією.
+    const variantsLd = vs.map((v) => ({
+      '@type': 'Product', sku: v.sku, name: `${L(p.name)}, ${L(v.label)}`, size: L(v.label),
+      image: `${site.origin}/img/${pimg(v.img || p.images[0])}.webp`, brand: { '@type': 'Brand', name: 'VINOR' },
+      ...(v.gtin ? { gtin: v.gtin } : {}),
+      ...(typeof v.price === 'number' ? { offers: { '@type': 'Offer', url: `${site.origin}${u(path)}?v=${v.id}`, price: v.price.toFixed(2), priceCurrency: 'UAH', itemCondition: 'https://schema.org/NewCondition', availability: v.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', seller: { '@type': 'Organization', name: L(site.company) } } } : {}),
+    }));
+    const productLd = { '@context': 'https://schema.org', '@type': 'ProductGroup', productGroupID: 'VN-' + p.id.toUpperCase(), name: L(p.name), description: L(p.desc), url: site.origin + u(path), image: imgs.map((i) => `${site.origin}/img/${i}.webp`), brand: { '@type': 'Brand', name: 'VINOR' }, manufacturer: { '@type': 'Organization', name: L(site.company) }, variesBy: ['https://schema.org/size'], hasVariant: variantsLd };
     pages.push({
       key: 'product', path, og: imgs[0], ogType: 'product',
       title: `${L(p.name)} VINOR — ${T('купити в Україні', 'buy online')}`,
       desc: L(p.short),
-      jsonld: [breadcrumbLd([[t.nav.catalog, '/catalog/'], [L(p.name)]]), { '@context': 'https://schema.org', '@type': 'Product', name: L(p.name), description: L(p.desc), image: imgs.map((i) => `${site.origin}/img/${i}.webp`), brand: { '@type': 'Brand', name: 'VINOR' }, manufacturer: { '@type': 'Organization', name: L(site.company) }, ...(offers.length ? { offers } : {}) }],
+      jsonld: [breadcrumbLd([[t.nav.catalog, '/catalog/'], [L(p.name)]]), productLd],
       body: `<div class="wrap">${crumbs([[t.nav.catalog, '/catalog/'], [L(p.name)]])}</div>
 <section class="sec--tight">
   <div class="wrap pd" data-product="${p.id}">

@@ -33,6 +33,8 @@ export const products = [
     seed: 'sunflower',
     accent: '#C79D45',
     name: { uk: 'Соняшникова олія нерафінована', en: 'Unrefined Sunflower Oil' },
+    feedTitle: 'Соняшникова олія нерафінована холодного віджиму VINOR',
+    feedImage: 'feed-sunflower-unrefined',
     official: { uk: 'Соняшникова олія', en: 'Sunflower oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим із насіння соняшнику. Насичений аромат смаженого насіння, знайомий з дитинства.',
@@ -81,6 +83,7 @@ export const products = [
     seed: 'sunflower',
     accent: '#D9A938',
     name: { uk: 'Соняшникова олія рафінована', en: 'Refined Sunflower Oil' },
+    feedTitle: 'Соняшникова олія рафінована VINOR',
     official: { uk: 'Олія соняшникова рафінована', en: 'Refined sunflower oil' },
     short: {
       uk: 'Прозора олія з нейтральним смаком для щоденного приготування: смаження, запікання, випічка.',
@@ -125,6 +128,7 @@ export const products = [
     seed: 'flax',
     accent: '#B98A3E',
     name: { uk: 'Лляна олія нерафінована', en: 'Unrefined Flaxseed Oil' },
+    feedTitle: 'Лляна олія нерафінована холодного віджиму VINOR',
     official: { uk: 'Лляна олія', en: 'Flaxseed oil' }, look: LOOK,
     short: {
       uk: 'Холодний віджим насіння льону. Трав’янистий, злегка горіховий смак та альфа-ліноленова кислота (Омега-3) у складі.',
@@ -167,6 +171,7 @@ export const products = [
     seed: 'pumpkin',
     accent: '#5E7A3A',
     name: { uk: 'Гарбузова олія нерафінована', en: 'Unrefined Pumpkin Seed Oil' },
+    feedTitle: 'Гарбузова олія нерафінована холодного віджиму VINOR',
     official: { uk: 'Гарбузова олія', en: 'Pumpkin seed oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим гарбузового насіння. Густа, темна, з глибоким горіховим смаком.',
@@ -207,6 +212,7 @@ export const products = [
     seed: 'sesame',
     accent: '#C8A56A',
     name: { uk: 'Кунжутна олія нерафінована', en: 'Unrefined Sesame Oil' },
+    feedTitle: 'Кунжутна олія нерафінована холодного віджиму VINOR',
     official: { uk: 'Кунжутна олія', en: 'Sesame oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим насіння кунжуту. М’який горіховий аромат для салатів, локшини та соусів.',
@@ -247,6 +253,7 @@ export const products = [
     seed: 'cumin',
     accent: '#8C6B3A',
     name: { uk: 'Олія з насіння чорного кмину', en: 'Black Cumin Seed Oil' },
+    feedTitle: 'Олія з насіння чорного кмину нерафінована холодного віджиму VINOR',
     official: { uk: 'Олія з насіння чорного кмину', en: 'Black cumin seed oil' }, look: LOOK, shelfLife: SHELF_BOTTLE,
     short: {
       uk: 'Холодний віджим насіння чорного кмину. Пряна, терпка, з виразним характером — її додають краплями.',
@@ -310,11 +317,11 @@ export const products = [
     storage: STORAGE,
     images: ['sticks'],
     variants: [
-      { id: 'flax', sku: 'VN-STK-FLX-10', volMl: 10, label: { uk: 'Лляна, 1 стік', en: 'Flaxseed, 1 sachet' }, price: 20, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
-      { id: 'pumpkin', sku: 'VN-STK-PMP-10', volMl: 10, label: { uk: 'Гарбузова, 1 стік', en: 'Pumpkin seed, 1 sachet' }, price: 30, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
-      { id: 'sesame', sku: 'VN-STK-SES-10', volMl: 10, label: { uk: 'Кунжутна, 1 стік', en: 'Sesame, 1 sachet' }, price: 25, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
-      { id: 'cumin', sku: 'VN-STK-BCM-10', volMl: 10, label: { uk: 'Чорний кмин, 1 стік', en: 'Black cumin, 1 sachet' }, price: 50, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
-      { id: 'set', sku: 'VN-STK-SET-4', volMl: 40, label: { uk: 'Набір «4 олії», 4 стіки', en: '“4 Oils” set, 4 sachets' }, price: 130, available: true, published: true, container: { uk: '4 стіки по 10 мл', en: '4 sachets, 10 ml each' } },
+      { id: 'flax', feedTitle: 'Лляна олія холодного віджиму VINOR у стіку, 10 мл', sku: 'VN-STK-FLX-10', volMl: 10, label: { uk: 'Лляна, 1 стік', en: 'Flaxseed, 1 sachet' }, price: 20, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'pumpkin', feedTitle: 'Гарбузова олія холодного віджиму VINOR у стіку, 10 мл', sku: 'VN-STK-PMP-10', volMl: 10, label: { uk: 'Гарбузова, 1 стік', en: 'Pumpkin seed, 1 sachet' }, price: 30, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'sesame', feedTitle: 'Кунжутна олія холодного віджиму VINOR у стіку, 10 мл', sku: 'VN-STK-SES-10', volMl: 10, label: { uk: 'Кунжутна, 1 стік', en: 'Sesame, 1 sachet' }, price: 25, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'cumin', feedTitle: 'Олія з насіння чорного кмину холодного віджиму VINOR у стіку, 10 мл', sku: 'VN-STK-BCM-10', volMl: 10, label: { uk: 'Чорний кмин, 1 стік', en: 'Black cumin, 1 sachet' }, price: 50, available: true, published: true, container: { uk: 'Стік 10 мл', en: '10 ml sachet' } },
+      { id: 'set', feedTitle: 'Набір олій холодного віджиму VINOR у стіках: лляна, гарбузова, кунжутна, чорного кмину, 4 × 10 мл', sku: 'VN-STK-SET-4', volMl: 40, label: { uk: 'Набір «4 олії», 4 стіки', en: '“4 Oils” set, 4 sachets' }, price: 130, available: true, published: true, container: { uk: '4 стіки по 10 мл', en: '4 sachets, 10 ml each' } },
     ],
     // Оптові рівні цін чинного сайту (від 200 / 500 / 1000 стіків) — збережені, на сайті не застосовуються.
     legacyTiers: { thresholds: [200, 500, 1000], flax: [12, 11, 10], cumin: [27, 25, 24], pumpkin: [18, 17, 16], sesame: [16, 15, 14] },
@@ -366,7 +373,7 @@ export function variantIndex() {
   const idx = {};
   for (const p of products) {
     for (const v of p.variants) {
-      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: v.img || p.images[0], isSticks: !!p.isSticks };
+      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: v.img || p.images[0], feedImage: v.img || p.feedImage || p.images[0], feedTitle: v.feedTitle || (p.feedTitle ? `${p.feedTitle}, ${v.label.uk}` : `${p.name.uk} VINOR, ${v.label.uk}`), gtin: v.gtin || '', isSticks: !!p.isSticks };
     }
   }
   return idx;
