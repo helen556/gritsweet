@@ -47,7 +47,7 @@ function layout(c, p) {
   const curSeg = c.cur('seg seg--cur');
   const org = {
     '@context': 'https://schema.org', '@type': 'Organization', name: 'VINOR', legalName: L(site.companyFull), url: site.origin,
-    email: site.email, telephone: [site.phoneHref, site.phone2Href], taxID: site.edrpou,
+    email: site.email, sameAs: [site.instagram], telephone: [site.phoneHref, site.phone2Href], taxID: site.edrpou,
     address: { '@type': 'PostalAddress', streetAddress: lang === 'uk' ? 'вул. Перлинна, 21' : '21 Perlynna Street', addressLocality: lang === 'uk' ? 'Одеса' : 'Odesa', postalCode: '65000', addressCountry: 'UA' },
   };
   const ld = [org, ...(p.jsonld || [])].map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n');
@@ -98,7 +98,7 @@ ${ld}
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__top"><a class="logo" href="${u('/')}">VINOR</a><button class="icon-btn" type="button" data-menu-close aria-label="${t.a11y.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <nav aria-label="${t.a11y.mainNav}">${navHtml}</nav>
-  <p><a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="tel:${site.phone2Href}">${site.phone2}</a><br><a href="mailto:${site.email}">${site.email}</a></p>
+  <p><a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="tel:${site.phone2Href}">${site.phone2}</a><br><a href="mailto:${site.email}">${site.email}</a><br><a href="${site.instagram}" target="_blank" rel="noopener">Instagram ${site.instagramName}</a></p>
 </div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="${t.a11y.search}">
   <div class="search__box"><label class="sr" for="search-q">${t.a11y.search}</label><input id="search-q" type="search" placeholder="${t.search.ph}" autocomplete="off"><div class="search__res" id="search-res" aria-live="polite"></div></div>
@@ -131,6 +131,7 @@ ${p.body}
           <li><a href="tel:${site.phoneHref}">${site.phone}</a></li>
           <li><a href="tel:${site.phone2Href}">${site.phone2}</a></li>
           <li><a href="mailto:${site.email}">${site.email}</a></li>
+          <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram ${site.instagramName}</a></li>
         </ul>
       </div>
     </div>

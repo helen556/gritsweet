@@ -506,6 +506,7 @@ ${ukraineBlock()}
     <div class="a stack rv" style="--gap:26px">
       <div><p class="eyebrow">${t.req.phone}</p><p class="h3" style="margin-top:8px"><a href="tel:${site.phoneHref}" style="text-decoration:none">${site.phone}</a></p><p class="h3" style="margin-top:6px"><a href="tel:${site.phone2Href}" style="text-decoration:none">${site.phone2}</a></p></div>
       <div><p class="eyebrow">${t.req.email}</p><p class="h3" style="margin-top:8px"><a href="mailto:${site.email}" style="text-decoration:none">${site.email}</a></p></div>
+      <div><p class="eyebrow">Instagram</p><p class="h3" style="margin-top:8px"><a href="${site.instagram}" target="_blank" rel="noopener" style="text-decoration:none">${site.instagramName}</a></p></div>
       <div><p class="eyebrow">${T('Адреса', 'Address')}</p><p style="margin-top:8px">${L(site.address)}</p></div>
       <p><a class="btn" href="${u('/wholesale/')}#request">${T('Оптовий запит', 'Wholesale request')}</a></p>
     </div>
