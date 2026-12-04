@@ -39,7 +39,7 @@
     if (c === 'no') return;
     var bar = document.createElement('div');
     bar.className = 'toast show'; bar.style.pointerEvents = 'auto'; bar.setAttribute('role', 'dialog');
-    bar.innerHTML = '<span>' + (uk ? 'Дозволити аналітичні cookies, щоб ми покращували сайт?' : 'Allow analytics cookies so we can improve the site?') + '</span><button class="btn btn--gold btn--sm" data-y>' + (uk ? 'Так' : 'Yes') + '</button><button class="btn btn--ghost btn--sm" data-n>' + (uk ? 'Ні' : 'No') + '</button>';
+    bar.innerHTML = '<span>' + (uk ? 'Дозволити аналітичні та рекламні cookies?' : 'Allow analytics and advertising cookies?') + '</span><button class="btn btn--gold btn--sm" data-y>' + (uk ? 'Так' : 'Yes') + '</button><button class="btn btn--ghost btn--sm" data-n>' + (uk ? 'Ні' : 'No') + '</button>';
     document.body.appendChild(bar);
     bar.addEventListener('click', function (e) { if (e.target.dataset.y != null) { store.set('vinor-consent', 'yes'); load(); bar.remove(); } else if (e.target.dataset.n != null) { store.set('vinor-consent', 'no'); bar.remove(); } });
   })();
