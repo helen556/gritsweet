@@ -188,8 +188,9 @@
   }
 
   /* ── Оформлення замовлення ── */
-  var cfg = { card: false, np: false };
-  function methodName(m) { return m === 'card' ? T.st.card : T.st.invoice; }
+  var cfg = { card: false, np: false, providers: [] }, PROV = { upc: 'OTP Bank', portmone: 'Portmone' };
+  function isCard(m) { return String(m).indexOf('card') === 0; }
+  function methodName(m) { return isCard(m) ? T.st.card + (PROV[String(m).slice(5)] && cfg.providers.length > 1 ? ' — ' + PROV[String(m).slice(5)] : '') : T.st.invoice; }
   function renderCheckout() {
     var box = $('#co-items'); if (!box) return;
     var ls = lines().filter(function (l) { return l.ok; });
@@ -199,7 +200,7 @@
     $('[data-sum-total-uah]', s).textContent = uah(total());
     var pm = ($('input[name="payment"]:checked') || {}).value || 'invoice';
     $('[data-sum-method]', s).textContent = methodName(pm);
-    $('#co-submit').textContent = pm === 'card' ? T.pay : T.submit;
+    $('#co-submit').textContent = isCard(pm) ? T.pay : T.submit;
     $('#co-submit').disabled = !ls.length;
     paintPrices(s);
   }
@@ -211,16 +212,19 @@
     function sync() {
       var company = form.elements.ctype.value === 'company';
       $$('[data-company]', form).forEach(function (f) { f.hidden = !company; $('input', f).required = company; });
-      var card = $('input[name="payment"][value="card"]', form);
-      card.disabled = !cfg.card || company;
-      if (card.disabled && card.checked) $('input[name="payment"][value="invoice"]', form).checked = true;
+      $$('[data-prov]', form).forEach(function (l, i) {
+        var on = cfg.card && cfg.providers.indexOf(l.dataset.prov) > -1, r = $('input', l);
+        l.hidden = cfg.providers.length ? !on : i > 0;
+        r.disabled = !on || company;
+        if (r.disabled && r.checked) $('input[name="payment"][value="invoice"]', form).checked = true;
+      });
       var dm = form.elements.delivery.value, lab = $('[data-point-label]', form);
       lab.textContent = (dm === 'np_branch' ? (uk ? 'Відділення «Нової пошти»' : 'Nova Poshta branch') : dm === 'np_locker' ? (uk ? 'Поштомат «Нової пошти»' : 'Nova Poshta parcel locker') : dm === 'np_courier' ? (uk ? 'Адреса доставки (вулиця, будинок, квартира)' : 'Delivery address (street, building, flat)') : (uk ? 'Бажаний спосіб і адреса доставки' : 'Preferred method and delivery address')) + ' *';
       renderCheckout();
     }
     form.addEventListener('change', function () { sync(); saveDraft(); });
     form.addEventListener('input', function (e) { saveDraft(); if (e.target.getAttribute('aria-invalid')) clearErr(e.target); });
-    api('config').then(function (j) { cfg.card = !!j.card; cfg.np = !!j.np; if (cfg.card) { var hint = $('[data-card-hint]'); var sec = j.provider === 'upc' ? (uk ? 'OTP Bank' : 'OTP Bank') : 'Portmone'; hint.textContent = uk ? 'Visa, Mastercard, ПРОСТІР — на захищеній сторінці ' + sec : 'Visa, Mastercard, PROSTIR — on the secure ' + sec + ' page'; if (!draft.payment && form.elements.ctype.value !== 'company') { $('input[name="payment"][value="card"]', form).disabled = false; $('input[name="payment"][value="card"]', form).checked = true; } } sync(); }).catch(sync);
+    api('config').then(function (j) { cfg.card = !!j.card; cfg.np = !!j.np; cfg.providers = cfg.card ? (j.providers || []) : []; if (cfg.card) { $$('[data-prov]', form).forEach(function (l) { var sec = PROV[l.dataset.prov]; if (cfg.providers.length > 1) $('[data-card-title]', l).textContent = T.st.card + ' — ' + sec; $('[data-card-hint]', l).textContent = uk ? 'Visa, Mastercard, ПРОСТІР — на захищеній сторінці ' + sec : 'Visa, Mastercard, PROSTIR — on the secure ' + sec + ' page'; }); if (form.elements.ctype.value !== 'company' && (!draft.payment || isCard(draft.payment))) { var want = $('input[name="payment"][value="' + (cfg.providers.indexOf(String(draft.payment).slice(5)) > -1 ? draft.payment : 'card-' + cfg.providers[0]) + '"]', form); if (want) { want.disabled = false; want.checked = true; } } } sync(); }).catch(sync);
     sync();
     if (lines().length) track('begin_checkout', { value: total(), currency: 'UAH' });
 
@@ -250,7 +254,7 @@
         lang: VN.lang, items: items, clientTotal: total(), website: f.website.value, agree: f.agree.checked,
         customer: { type: f.ctype.value, firstName: f.firstName.value, lastName: f.lastName.value, phone: f.phone.value, email: f.email.value, company: f.company.value, companyCode: f.companyCode.value },
         delivery: { method: f.delivery.value, city: f.city.value, point: f.point.value },
-        payment: f.payment.value, comment: f.comment.value
+        payment: isCard(f.payment.value) ? 'card' : 'invoice', provider: String(f.payment.value).slice(5), comment: f.comment.value
       }).then(function (j) {
         if (j.ok) {
           track('order_placed', { transaction_id: j.number, value: j.total, currency: 'UAH' });

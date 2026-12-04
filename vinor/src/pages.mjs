@@ -547,15 +547,15 @@ ${ukraineBlock()}
   pages.push({
     key: 'payment', path: '/payment/',
     title: T('Оплата — VINOR', 'Payment — VINOR'),
-    desc: T('Способи оплати замовлень VINOR: банківською карткою онлайн через Portmone та безготівково за рахунком. Оплата в гривні.', 'Payment methods for VINOR orders: bank card online via Portmone and bank transfer by invoice. Payment is made in UAH.'),
+    desc: T('Способи оплати замовлень VINOR: банківською карткою онлайн через OTP Bank або Portmone та безготівково за рахунком. Оплата в гривні.', 'Payment methods for VINOR orders: bank card online via OTP Bank or Portmone and bank transfer by invoice. Payment is made in UAH.'),
     jsonld: [breadcrumbLd([[t.nav.payment]])],
     body: `${head(t.nav.payment, T('Усі ціни та розрахунки на сайті — в українській гривні (UAH).', 'All prices and settlements on the website are in Ukrainian hryvnia (UAH).'), [[t.nav.payment]])}
 <section class="sec--tight white"><div class="wrap prose">
   <h2>${T('Банківською карткою онлайн', 'Bank card online')}</h2>
-  <p>${T('Оплата карткою Visa, Mastercard або НПС «ПРОСТІР» на захищеній платіжній сторінці Portmone. Після оформлення замовлення ви переходите на сторінку платіжного сервісу, вводите дані картки там і повертаєтеся на сайт із результатом оплати.', 'Payment by Visa, Mastercard or PROSTIR card on the secure Portmone payment page. After placing the order you are taken to the payment service page, enter your card details there and return to the website with the payment result.')}</p>
+  <p>${T('Оплата карткою Visa, Mastercard або НПС «ПРОСТІР» на захищеній платіжній сторінці OTP Bank або Portmone — на ваш вибір під час оформлення. Після оформлення замовлення ви переходите на сторінку платіжного сервісу, вводите дані картки там і повертаєтеся на сайт із результатом оплати.', 'Payment by Visa, Mastercard or PROSTIR card on the secure OTP Bank or Portmone payment page — you choose when checking out. After placing the order you are taken to the payment service page, enter your card details there and return to the website with the payment result.')}</p>
   ${pays(true)}
   <ul><li>${T('Дані картки вводяться лише на стороні платіжного сервісу. Сайт VINOR їх не отримує й не зберігає.', 'Card details are entered only on the payment service side. The VINOR website neither receives nor stores them.')}</li><li>${T('Замовлення вважається оплаченим після підтвердження платежу платіжною системою.', 'An order is considered paid once the payment system has confirmed the payment.')}</li></ul>
-  <p class="note" data-card-note>${T('Онлайн-оплата карткою стане доступною після завершення підключення до Portmone. До того часу діє оплата за рахунком.', 'Online card payment will become available once the Portmone connection is completed. Until then, payment by invoice applies.')}</p>
+  <p class="note" data-card-note>${T('Онлайн-оплата карткою стане доступною після завершення підключення еквайрингу. До того часу діє оплата за рахунком.', 'Online card payment will become available once the acquiring connection is completed. Until then, payment by invoice applies.')}</p>
   <h2>${T('Безготівково за рахунком', 'Bank transfer by invoice')}</h2>
   <p>${T('Для фізичних і юридичних осіб. Після оформлення замовлення менеджер надсилає рахунок на електронну пошту. Оплата — на поточний рахунок ТОВ «ВІНОР».', 'For individuals and legal entities. After you place an order, a manager e-mails the invoice. Payment is made to the current account of VINOR LLC.')}</p>
   <dl class="spec">${[[t.req.name, L(site.companyFull)], [t.req.edrpou, site.edrpou], [t.req.iban, site.iban], [t.req.bank, L(site.bank)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -630,7 +630,8 @@ ${ukraineBlock()}
     </fieldset>
     <fieldset class="stack" style="--gap:18px"><legend class="h3">3. ${t.nav.payment}</legend>
       <div class="opts">
-        <label class="opt"><input type="radio" name="payment" value="card" disabled><div><b>${t.js.st.card}</b><span data-card-hint>${T('Visa, Mastercard, ПРОСТІР. Стане доступною після підключення Portmone.', 'Visa, Mastercard, PROSTIR. Available once Portmone is connected.')}</span>${pays()}</div></label>
+        <label class="opt" data-prov="upc"><input type="radio" name="payment" value="card-upc" disabled><div><b data-card-title>${t.js.st.card}</b><span data-card-hint>${T('Visa, Mastercard, ПРОСТІР. Стане доступною після підключення еквайрингу.', 'Visa, Mastercard, PROSTIR. Available once acquiring is connected.')}</span>${pays()}</div></label>
+        <label class="opt" data-prov="portmone" hidden><input type="radio" name="payment" value="card-portmone" disabled><div><b data-card-title>${t.js.st.card}</b><span data-card-hint></span>${pays()}</div></label>
         <label class="opt"><input type="radio" name="payment" value="invoice" checked><div><b>${t.js.st.invoice}</b><span>${T('менеджер надішле рахунок на електронну пошту', 'a manager will e-mail you the invoice')}</span></div></label>
       </div>
     </fieldset>

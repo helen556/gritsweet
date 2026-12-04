@@ -165,7 +165,7 @@ export async function upcApply(b) {
   if (!m) return { action: 'reverse', reason: 'unknown order' };
   const attempt = Number(m[2]);
   const order = await rpc('vinor_get_order_admin', { p_number: m[1] });
-  if (!order || order.payment_method !== 'card' || String(b.SD || '') !== order.token || attempt < 1 || attempt > order.payment_attempt) return { action: 'reverse', reason: 'unknown order' };
+  if (!order || order.payment_method !== 'card' || providerOf(order) !== 'upc' || String(b.SD || '') !== order.token || attempt < 1 || attempt > order.payment_attempt) return { action: 'reverse', reason: 'unknown order' };
   const ok = String(b.TranCode) === '000';
   const xid = clean(b.XID, 80);
   if (!ok) {
@@ -195,9 +195,12 @@ export async function upcApply(b) {
 }
 
 /* ── Оплата карткою: провайдер. UPC має пріоритет, Portmone — якщо налаштовано лише його. ── */
-export const cardProvider = () => (upcReady() ? 'upc' : portmoneReady() ? 'portmone' : '');
-export const cardReady = () => !!cardProvider();
-export const payForm = (order, lang, base) => (cardProvider() === 'upc' ? upcForm(order, lang) : portmoneForm(order, lang, base));
+/* ── Оплата карткою: два провайдери поруч. Покупець обирає під час оформлення; вибір зберігається в замовленні. ── */
+export const cardProviders = () => [upcReady() && 'upc', portmoneReady() && 'portmone'].filter(Boolean);
+export const cardReady = () => cardProviders().length > 0;
+export const PROVIDER_NAME = { upc: 'OTP Bank', portmone: 'Portmone' };
+export const providerOf = (order) => order.payment_provider || (order.payment_method === 'card' ? 'portmone' : '');
+export const payForm = (order, lang, base) => (providerOf(order) === 'upc' ? upcForm(order, lang) : portmoneForm(order, lang, base));
 
 /* ── Сповіщення менеджеру (Telegram) та лист покупцеві (Resend) — якщо налаштовано ── */
 export async function notifyManager(text) {
@@ -216,5 +219,5 @@ export async function mailCustomer(to, subject, text) {
 }
 export const token = () => crypto.randomBytes(18).toString('hex');
 export function publicOrder(o) {
-  return { number: o.number, items: o.items.map((i) => ({ name: i.name, qty: i.qty, sum: Number(i.sum) })), total: Number(o.total), payment: o.payment_method, paymentStatus: o.payment_status, canPay: o.payment_method === 'card' && o.payment_status !== 'paid' && cardReady() };
+  return { number: o.number, items: o.items.map((i) => ({ name: i.name, qty: i.qty, sum: Number(i.sum) })), total: Number(o.total), payment: o.payment_method, paymentStatus: o.payment_status, canPay: o.payment_method === 'card' && o.payment_status !== 'paid' && cardProviders().includes(providerOf(o)) };
 }

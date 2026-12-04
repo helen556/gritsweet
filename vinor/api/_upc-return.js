@@ -14,7 +14,7 @@ export async function upcReturn(req, res, failed) {
       if (order) {
         lang = order.lang === 'en' ? 'en' : 'uk';
         // Покупець повернувся з відмовою, а підписаного результату ще немає — показуємо «не завершено», не «оплачено».
-        if (failed && order.payment_method === 'card' && order.payment_status === 'pending') await rpc('vinor_set_payment', { p_number: n, p_status: 'cancelled', p_data: null });
+        if (failed && order.payment_method === 'card' && order.payment_provider === 'upc' && order.payment_status === 'pending') await rpc('vinor_set_payment', { p_number: n, p_status: 'cancelled', p_data: null });
       } else { n = ''; k = ''; }
     }
   } catch (e) { console.error('upc-return', e.message); }

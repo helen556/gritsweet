@@ -20,6 +20,7 @@ create table if not exists public.vinor_orders (
   delivery jsonb not null,
   payment_method text not null check (payment_method in ('card', 'invoice')),
   payment_status text not null default 'none' check (payment_status in ('none', 'pending', 'paid', 'failed', 'cancelled')),
+  payment_provider text check (payment_provider in ('upc', 'portmone')),
   payment_attempt int not null default 1,
   payment_data jsonb,
   paid_at timestamptz,
@@ -71,10 +72,10 @@ begin
     v_try := v_try + 1;
     v_number := 'VN-' || to_char(now() at time zone 'Europe/Kyiv', 'YYMMDD') || '-' || lpad((floor(random() * 10000))::int::text, 4, '0');
     begin
-      insert into public.vinor_orders (number, token, lang, customer, delivery, payment_method, payment_status, items, subtotal, delivery_cost, discount, total, comment, ip_hash)
+      insert into public.vinor_orders (number, token, lang, customer, delivery, payment_method, payment_provider, payment_status, items, subtotal, delivery_cost, discount, total, comment, ip_hash)
       values (
         v_number, p_order->>'token', coalesce(p_order->>'lang', 'uk'), p_order->'customer', p_order->'delivery',
-        p_order->>'payment_method', case when p_order->>'payment_method' = 'card' then 'pending' else 'none' end,
+        p_order->>'payment_method', nullif(p_order->>'payment_provider', ''), case when p_order->>'payment_method' = 'card' then 'pending' else 'none' end,
         p_order->'items', (p_order->>'subtotal')::numeric, nullif(p_order->>'delivery_cost', '')::numeric,
         coalesce((p_order->>'discount')::numeric, 0), (p_order->>'total')::numeric, p_order->>'comment', p_order->>'ip_hash'
       ) returning * into v_row;
