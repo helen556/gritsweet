@@ -1,7 +1,8 @@
-// Статус замовлення для сторінок результату. Для оплати карткою статус звіряється з Portmone на сервері.
-import { send, rpc, clean, publicOrder, portmoneReady, portmoneStatus, notifyManager } from './_lib.js';
+// Статус замовлення для сторінок результату. Portmone: статус звіряється запитом на сервері.
+// UPC: статус змінює лише підписане сповіщення шлюзу (api/upc-notify), тут він тільки читається.
+import { send, rpc, clean, publicOrder, cardProvider, portmoneStatus, notifyManager } from './_lib.js';
 export async function refreshPayment(order, hint) {
-  if (order.payment_method !== 'card' || order.payment_status === 'paid' || !portmoneReady()) return order;
+  if (order.payment_method !== 'card' || order.payment_status === 'paid' || cardProvider() !== 'portmone') return order;
   const st = await portmoneStatus(order);
   let next = st.status;
   if (next === 'pending' && hint === 'f') next = 'cancelled';

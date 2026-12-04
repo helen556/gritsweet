@@ -1,5 +1,5 @@
 // Створення замовлення. Ціни, наявність і сума перевіряються на сервері; замовлення зберігається в базі.
-import { send, readBody, clean, rpc, priceItems, token, ipHash, origin, portmoneReady, portmoneForm, notifyManager, mailCustomer } from './_lib.js';
+import { send, readBody, clean, rpc, priceItems, token, ipHash, origin, cardReady, payForm, notifyManager, mailCustomer } from './_lib.js';
 
 const DELIVERY = { np_branch: 'Нова пошта — відділення', np_locker: 'Нова пошта — поштомат', np_courier: 'Нова пошта — кур’єр', other: 'Інший спосіб (погодити)' };
 
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (!delivery.method || !delivery.city || !delivery.point) return bad('delivery');
   if (b.agree !== true) return bad('agree');
   let payment = b.payment === 'card' ? 'card' : 'invoice';
-  if (payment === 'card' && (!portmoneReady() || customer.type === 'company')) payment = 'invoice';
+  if (payment === 'card' && (!cardReady() || customer.type === 'company')) payment = 'invoice';
 
   try {
     const order = await rpc('vinor_create_order', { p_order: { token: token(), lang, customer, delivery, payment_method: payment, items: priced.items, subtotal: priced.total, delivery_cost: null, discount: 0, total: priced.total, comment: clean(b.comment, 1000), ip_hash: ipHash(req) } });
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       mailCustomer(customer.email, lang === 'uk' ? `Замовлення ${order.number} — VINOR` : `Order ${order.number} — VINOR`, (lang === 'uk' ? `Дякуємо! Ми отримали ваше замовлення ${order.number}.\n\n${lines}\nДо сплати: ${priced.total} грн\nДоставка оплачується окремо перевізнику.\n\nVINOR · vinortrade.com` : `Thank you! We have received your order ${order.number}.\n\n${lines}\nTotal due: UAH ${priced.total}\nDelivery is paid separately to the carrier.\n\nVINOR · vinortrade.com`)),
     ]);
     const out = { ok: true, number: order.number, token: order.token, total: priced.total };
-    if (payment === 'card') out.pay = portmoneForm(order, lang, origin(req));
+    if (payment === 'card') out.pay = payForm(order, lang, origin(req));
     send(res, 200, out);
   } catch (e) {
     console.error('order', e.message);

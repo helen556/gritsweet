@@ -111,6 +111,94 @@ export async function portmoneStatus(order) {
   return { status: 'pending', data: {} };
 }
 
+/* ── OTP Bank / UPC eCommerce Connect ──
+   Документація: https://docsecom.atlassian.net/wiki/spaces/DOCUK/pages/49644046
+   Увімкнено лише коли задано ВСІ змінні середовища. UPC_MODE: test → ecg.test.upc.ua, live → secure.upc.ua. */
+const pem = (v) => { let s = String(v || '').trim(); if (s && !s.includes('-----BEGIN')) { try { s = Buffer.from(s, 'base64').toString('utf8').trim(); } catch { s = ''; } } return s.replace(/\\n/g, '\n'); };
+const UPC_HOST = { test: 'https://ecg.test.upc.ua', live: 'https://secure.upc.ua' };
+export const upcMode = () => (UPC_HOST[env.UPC_MODE] ? env.UPC_MODE : '');
+export const upcReady = () => !!(upcMode() && env.UPC_MERCHANT_ID && env.UPC_TERMINAL_ID && env.UPC_PRIVATE_KEY && env.UPC_GATEWAY_CERT);
+export const UPC_CURRENCY = '980';
+export const kopecks = (n) => String(Math.round(Number(n) * 100));
+const upcAlgo = () => (['sha1', 'sha256', 'sha512'].includes(env.UPC_SIGN_ALGO) ? env.UPC_SIGN_ALGO : 'sha1');
+
+// Підпис запиту: MerchantID;TerminalID;PurchaseTime;OrderID;Currency;TotalAmount;SD; → RSA → base64
+export function upcSign(f) {
+  const data = `${f.MerchantID};${f.TerminalID};${f.PurchaseTime};${f.OrderID};${f.Currency};${f.TotalAmount};${f.SD};`;
+  return crypto.sign(upcAlgo(), Buffer.from(data, 'utf8'), pem(env.UPC_PRIVATE_KEY)).toString('base64');
+}
+export function upcForm(order, lang) {
+  const k = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
+  const p = (n) => String(n).padStart(2, '0');
+  const f = {
+    Version: '1', MerchantID: env.UPC_MERCHANT_ID, TerminalID: env.UPC_TERMINAL_ID,
+    TotalAmount: kopecks(order.total), Currency: UPC_CURRENCY, locale: lang === 'en' ? 'en' : 'uk',
+    PurchaseTime: `${p(k.getFullYear() % 100)}${p(k.getMonth() + 1)}${p(k.getDate())}${p(k.getHours())}${p(k.getMinutes())}${p(k.getSeconds())}`,
+    OrderID: `${order.number}-${order.payment_attempt}`, SD: order.token,
+    PurchaseDesc: (lang === 'en' ? 'Payment for order ' : 'Оплата замовлення ') + order.number,
+  };
+  f.Signature = upcSign(f);
+  return { action: `${UPC_HOST[upcMode()]}/go/pay`, fields: f };
+}
+// Перевірка підпису відповіді шлюзу сертифікатом UPC:
+// MerchantID;TerminalID;PurchaseTime;OrderID[,Delay];XID;Currency[,AltCurrency];TotalAmount[,AltTotalAmount];SD;TranCode;ApprovalCode;
+export function upcVerify(b) {
+  const sig = String(b.Signature || '').replace(/ /g, '+');
+  if (!sig) return false;
+  let key, raw;
+  try { key = crypto.createPublicKey(pem(env.UPC_GATEWAY_CERT)); raw = Buffer.from(sig, 'base64'); } catch { return false; }
+  const g = (k) => String(b[k] ?? '');
+  const opt = (base, extra) => (extra ? [base, `${base},${extra}`] : [base]);
+  for (const o of opt(g('OrderID'), g('Delay'))) for (const c of opt(g('Currency'), g('AltCurrency'))) for (const a of opt(g('TotalAmount'), g('AltTotalAmount'))) {
+    const data = Buffer.from(`${g('MerchantID')};${g('TerminalID')};${g('PurchaseTime')};${o};${g('XID')};${c};${a};${g('SD')};${g('TranCode')};${g('ApprovalCode')};`, 'utf8');
+    for (const alg of ['sha1', 'sha256', 'sha512']) { try { if (crypto.verify(alg, data, key, raw)) return true; } catch { /* next */ } }
+  }
+  return false;
+}
+// Застосування підписаного результату транзакції до замовлення. Єдине місце, де замовлення стає оплаченим через UPC.
+// Повертає { action: 'approve' | 'reverse', reason, order }.
+export async function upcApply(b) {
+  if (!upcReady()) return { action: 'reverse', reason: 'not configured' };
+  if (!upcVerify(b)) return { action: 'reverse', reason: 'bad signature' };
+  if (String(b.MerchantID) !== env.UPC_MERCHANT_ID || String(b.TerminalID) !== env.UPC_TERMINAL_ID) return { action: 'reverse', reason: 'merchant mismatch' };
+  const m = /^(VN-\d{6}-\d{4})-(\d{1,3})$/.exec(String(b.OrderID || ''));
+  if (!m) return { action: 'reverse', reason: 'unknown order' };
+  const attempt = Number(m[2]);
+  const order = await rpc('vinor_get_order_admin', { p_number: m[1] });
+  if (!order || order.payment_method !== 'card' || String(b.SD || '') !== order.token || attempt < 1 || attempt > order.payment_attempt) return { action: 'reverse', reason: 'unknown order' };
+  const ok = String(b.TranCode) === '000';
+  const xid = clean(b.XID, 80);
+  if (!ok) {
+    // Відмова: статус змінюємо лише для поточної спроби й лише якщо замовлення ще не оплачене.
+    if (order.payment_status !== 'paid' && attempt === order.payment_attempt) {
+      const st = String(b.TranCode) === '601' ? 'cancelled' : 'failed';
+      const upd = await rpc('vinor_set_payment', { p_number: order.number, p_status: st, p_data: { provider: 'upc', tranCode: clean(b.TranCode, 8), xid, orderId: clean(b.OrderID, 24) } });
+      return { action: 'approve', reason: 'declined', order: upd?.order || order };
+    }
+    return { action: 'approve', reason: 'declined', order };
+  }
+  if (String(b.Currency) !== UPC_CURRENCY) return { action: 'reverse', reason: 'currency mismatch', order };
+  if (String(b.TotalAmount) !== kopecks(order.total)) return { action: 'reverse', reason: 'amount mismatch', order };
+  if (b.AltTotalAmount || b.AltCurrency || (b.Delay && String(b.Delay) !== '0')) return { action: 'reverse', reason: 'unexpected parameters', order };
+  if (!xid) return { action: 'reverse', reason: 'no xid', order };
+  const data = { provider: 'upc', mode: upcMode(), xid, orderId: clean(b.OrderID, 24), approvalCode: clean(b.ApprovalCode, 12), rrn: clean(b.Rrn, 24), card: clean(b.ProxyPan, 24), purchaseTime: clean(b.PurchaseTime, 20), amount: clean(b.TotalAmount, 14) };
+  // Атомарно в базі (рядок блокується): оплаченим замовлення стає рівно один раз.
+  const upd = await rpc('vinor_set_payment', { p_number: order.number, p_status: 'paid', p_data: data });
+  const now = upd?.order || order;
+  if (upd?.became_paid) {
+    await notifyManager(`✅ Оплачено замовлення ${order.number}: ${order.total} грн (OTP Bank / UPC${upcMode() === 'test' ? ', ТЕСТ' : ''})\nXID ${xid} · код ${data.approvalCode}`);
+    return { action: 'approve', reason: 'ok', order: now };
+  }
+  // Замовлення вже оплачене: те саме сповіщення повторно — підтверджуємо; інша транзакція — скасовуємо, щоб не списати двічі.
+  if (now.payment_status === 'paid' && now.payment_data?.xid === xid) return { action: 'approve', reason: 'ok', order: now };
+  return { action: 'reverse', reason: 'already paid', order: now };
+}
+
+/* ── Оплата карткою: провайдер. UPC має пріоритет, Portmone — якщо налаштовано лише його. ── */
+export const cardProvider = () => (upcReady() ? 'upc' : portmoneReady() ? 'portmone' : '');
+export const cardReady = () => !!cardProvider();
+export const payForm = (order, lang, base) => (cardProvider() === 'upc' ? upcForm(order, lang) : portmoneForm(order, lang, base));
+
 /* ── Сповіщення менеджеру (Telegram) та лист покупцеві (Resend) — якщо налаштовано ── */
 export async function notifyManager(text) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return false;
@@ -128,5 +216,5 @@ export async function mailCustomer(to, subject, text) {
 }
 export const token = () => crypto.randomBytes(18).toString('hex');
 export function publicOrder(o) {
-  return { number: o.number, items: o.items.map((i) => ({ name: i.name, qty: i.qty, sum: Number(i.sum) })), total: Number(o.total), payment: o.payment_method, paymentStatus: o.payment_status, canPay: o.payment_method === 'card' && o.payment_status !== 'paid' && portmoneReady() };
+  return { number: o.number, items: o.items.map((i) => ({ name: i.name, qty: i.qty, sum: Number(i.sum) })), total: Number(o.total), payment: o.payment_method, paymentStatus: o.payment_status, canPay: o.payment_method === 'card' && o.payment_status !== 'paid' && cardReady() };
 }

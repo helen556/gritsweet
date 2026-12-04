@@ -220,7 +220,7 @@
     }
     form.addEventListener('change', function () { sync(); saveDraft(); });
     form.addEventListener('input', function (e) { saveDraft(); if (e.target.getAttribute('aria-invalid')) clearErr(e.target); });
-    api('config').then(function (j) { cfg.card = !!j.card; cfg.np = !!j.np; if (cfg.card) { var hint = $('[data-card-hint]'); hint.textContent = uk ? 'Visa, Mastercard, ПРОСТІР — на захищеній сторінці Portmone' : 'Visa, Mastercard, PROSTIR — on the secure Portmone page'; if (!draft.payment && form.elements.ctype.value !== 'company') { $('input[name="payment"][value="card"]', form).disabled = false; $('input[name="payment"][value="card"]', form).checked = true; } } sync(); }).catch(sync);
+    api('config').then(function (j) { cfg.card = !!j.card; cfg.np = !!j.np; if (cfg.card) { var hint = $('[data-card-hint]'); var sec = j.provider === 'upc' ? (uk ? 'OTP Bank' : 'OTP Bank') : 'Portmone'; hint.textContent = uk ? 'Visa, Mastercard, ПРОСТІР — на захищеній сторінці ' + sec : 'Visa, Mastercard, PROSTIR — on the secure ' + sec + ' page'; if (!draft.payment && form.elements.ctype.value !== 'company') { $('input[name="payment"][value="card"]', form).disabled = false; $('input[name="payment"][value="card"]', form).checked = true; } } sync(); }).catch(sync);
     sync();
     if (lines().length) track('begin_checkout', { value: total(), currency: 'UAH' });
 

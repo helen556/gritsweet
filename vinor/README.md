@@ -18,6 +18,7 @@
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_KEY`, `VINOR_DB_SECRET` | збереження замовлень і запитів |
 | `PORTMONE_PAYEE_ID`, `PORTMONE_LOGIN`, `PORTMONE_PASSWORD`, `PORTMONE_KEY` | оплата карткою через Portmone |
+| `UPC_MODE` (`test` або `live`), `UPC_MERCHANT_ID`, `UPC_TERMINAL_ID`, `UPC_PRIVATE_KEY` (приватний ключ мерчанта, PEM або base64), `UPC_GATEWAY_CERT` (сертифікат сервера UPC для обраного режиму), необов’язково `UPC_SIGN_ALGO` (`sha1`/`sha256`/`sha512`) | оплата карткою через OTP Bank / UPC eCommerce Connect. Без повного набору оплата карткою вимкнена. У кабінеті мерчанта: SUCCESS_URL `/api/upc-success`, FAILURE_URL `/api/upc-failure`, NOTIFY_URL `/api/upc-notify` |
 | `NP_API_KEY` | підказки міст і відділень «Нової пошти» |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | сповіщення менеджеру про замовлення |
 | `RESEND_API_KEY`, `MAIL_FROM` | лист-підтвердження покупцеві |
