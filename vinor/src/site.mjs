@@ -27,7 +27,7 @@ export const site = {
   instagramName: '@vinor_oil',
   hours: null, // графік роботи не надано — блок не показується, доки не заповнено
   tu: 'ТУ У 10.4-46365845-001:2026',
-  legalDate: { uk: '11.11.2026', en: '11 Nov 2026' },
+  legalDate: { uk: '04.12.2026', en: '4 Dec 2026' },
   // Ідентифікатори аналітики. Порожні — скрипти не підключаються.
   analytics: { ga4: '', metaPixel: '', tiktokPixel: '', gsc: '' },
 };
