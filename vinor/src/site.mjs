@@ -20,6 +20,9 @@ export const site = {
   phone2: '+38 (075) 406-97-21',
   phone2Href: '+380754069721',
   email: 'vinor.trade@gmail.com',
+  // Instagram тимчасово прихований на час перевірки сайту платіжними сервісами (вимога: без посилань на інші сайти).
+  // Щоб повернути — поставте showInstagram: true.
+  showInstagram: false,
   instagram: 'https://www.instagram.com/vinor_oil',
   instagramName: '@vinor_oil',
   hours: null, // графік роботи не надано — блок не показується, доки не заповнено
