@@ -630,7 +630,7 @@ ${site.showInstagram ? `<div><p class="eyebrow">Instagram</p><p class="h3" style
     </fieldset>
     <fieldset class="stack" style="--gap:18px"><legend class="h3">3. ${t.nav.payment}</legend>
       <div class="opts">
-        <label class="opt" data-prov="upc"><input type="radio" name="payment" value="card-upc" disabled><div><b data-card-title>${t.js.st.card}</b><span data-card-hint>${T('Visa, Mastercard, ПРОСТІР. Стане доступною після підключення еквайрингу.', 'Visa, Mastercard, PROSTIR. Available once acquiring is connected.')}</span>${pays()}</div></label>
+        <label class="opt" data-prov="upc"><input type="radio" name="payment" value="card-upc" disabled><div><b data-card-title>${t.js.st.card}</b><span data-card-hint>${T('Visa, Mastercard. Стане доступною після підключення еквайрингу.', 'Visa, Mastercard. Available once acquiring is connected.')}</span>${pays()}</div></label>
         <label class="opt" data-prov="portmone" hidden><input type="radio" name="payment" value="card-portmone" disabled><div><b data-card-title>${t.js.st.card}</b><span data-card-hint></span>${pays()}</div></label>
         <label class="opt"><input type="radio" name="payment" value="invoice" checked><div><b>${t.js.st.invoice}</b><span>${T('менеджер надішле рахунок на електронну пошту', 'a manager will e-mail you the invoice')}</span></div></label>
       </div>
