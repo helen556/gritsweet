@@ -62,7 +62,7 @@ src/app/order/[token]/order.module.css	c538dfdd21d30758fd37e67f305455364c9c2bfb
 src/app/order/[token]/page.tsx	1f604d4ea0c3a577cfe0fac50587e426a05993fb
 src/app/page.tsx	c45f46773be903078eff8a236b1d9bac8210d16f
 src/app/privacy/page.tsx	8d8b82fed647dfe77a59150be32d94e20804a4f0
-src/app/product/[slug]/page.tsx	f534d83b6ec42a3f89d606411485cd2267418389
+src/app/product/[slug]/page.tsx	3cdab2f56a62ee23baeb2cd04bf6ddd538cff03f
 src/app/product/[slug]/product.module.css	c58fafd7ceeceef34be3c87607e0a4fb919a90ee
 src/app/returns/page.tsx	8d9d933f6de21703ba7e6709353072a55c55d86d
 src/app/robots.ts	70b366fa304b07c75035f10cada4deba01f38e40
@@ -153,10 +153,11 @@ src/components/PriceTag.module.css	6502a57eac450b7a639b5b7a45a9c7a9d6460da8
 supabase/migrations/0019_compare_at_price.sql	71200b67e20c6f125d1fd26f4b85f6487ce89514
 src/app/catalog/CatalogView.tsx	08bdfa5b2f3fa8e11b4b9208fd449d6b27978658
 src/app/catalog/[...seg]/page.tsx	b1e8810a7b1bd24b9f0635188a9a44d75e3ca186
-src/app/feeds/google-merchant.xml/route.ts	f68e601321cb6c2c91b939cf87e8e31094a51828
+src/app/feeds/google-merchant.xml/route.ts	07a7aecdc242806556f0e60660d87d21b8a1a448
 src/components/Analytics.tsx	b90316e48468bc9f99da29ba66af881cc65dafc2
 src/lib/analytics.ts	4428c521924e6c05c591ceb817833782faa487ee
 src/lib/site.ts	356b12f7a05c20e2bbd6f04da46c1de9120597e1
 src/lib/seo/landings.ts	8252c9e04add72a66c6e91ff6d5c492bbb54f192
 src/lib/seo/catalog-seo.ts	1e5b17a065affa1968bb2c1f129ad76bbb34e126
-src/lib/seo/product-facts.ts	9f1516a1526085187f785f7a74e6f549360c11aa
+src/lib/seo/product-facts.ts	f66542cfc9b9810b6b569b4061670f02fd96ccff
+src/lib/seo/merchant.ts	309c5760b7b33c262e32612ae3212e98506c32ae
