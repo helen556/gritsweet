@@ -104,6 +104,7 @@ export function buildPages(c) {
 </section>
 
 ${ukraineBlock()}
+${charityBlock()}
 
 <section class="sec">
   <div class="wrap">
@@ -139,6 +140,19 @@ ${ukraineBlock()}
   </div>
 </section>`,
   });
+
+  // Співпраця з благодійним фондом. Текст короткий і фактичний; подробиці співпраці додаються лише після погодження замовником.
+  function charityBlock() {
+    return `<section class="sec white" id="charity">
+  <div class="wrap split split--top">
+    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Благодійність', 'Charity')}</p><h2 class="h2">${T('Співпрацюємо з благодійним фондом «Світло надії України»', 'We work with the charitable foundation “Svitlo Nadii Ukrainy”')}</h2></div>
+    <div class="b stack rv" style="--gap:18px;--d:.12s">
+      <p class="lead">${T('ТОВ «ВІНОР» співпрацює з благодійною організацією «Благодійний фонд «Світло надії України».', 'VINOR LLC works with the charitable organisation “Charitable Foundation Svitlo Nadii Ukrainy” (“Light of Hope of Ukraine”).')}</p>
+      <p>${T('Фонд збирає допомогу для військових, людей, які постраждали від війни, та пенсіонерів.', 'The foundation raises aid for service members, people affected by the war, and pensioners.')}</p>
+    </div>
+  </div>
+</section>`;
+  }
 
   function ukraineBlock() {
     return `<section class="sec olive grain">
@@ -293,6 +307,7 @@ ${ukraineBlock()}
   </div>
 </section>
 ${ukraineBlock()}
+${charityBlock()}
 <section class="sec">
   <div class="wrap split">
     <div class="a stack rv" style="--gap:18px"><h2 class="h2">${T('Побачити, як це зроблено', 'See how it is made')}</h2><p class="lead">${T('Фото з цеху та складу — без декорацій.', 'Photos from the workshop and warehouse, with no staging.')}</p><p><a class="btn" href="${u('/production/')}">${t.nav.production}</a></p></div>
