@@ -117,7 +117,30 @@ export async function portmoneStatus(order) {
 const pem = (v) => { let s = String(v || '').trim(); if (s && !s.includes('-----BEGIN')) { try { s = Buffer.from(s, 'base64').toString('utf8').trim(); } catch { s = ''; } } return s.replace(/\\n/g, '\n'); };
 const UPC_HOST = { test: 'https://ecg.test.upc.ua', live: 'https://secure.upc.ua' };
 export const upcMode = () => (UPC_HOST[env.UPC_MODE] ? env.UPC_MODE : '');
-export const upcReady = () => !!(upcMode() && env.UPC_MERCHANT_ID && env.UPC_TERMINAL_ID && env.UPC_PRIVATE_KEY && env.UPC_GATEWAY_CERT);
+// Приватний ключ мерчанта з UPC_PRIVATE_KEY. Приймає PEM (також якщо переноси рядків зникли під час вставлення),
+// PEM у base64 та «голий» base64 (DER). Якщо ключ не читається — оплата карткою вимикається, а в лог іде лише опис формату (не сам ключ).
+let upcKeyCache;
+export function upcKey() {
+  if (upcKeyCache !== undefined) return upcKeyCache;
+  const raw = String(env.UPC_PRIVATE_KEY || '').trim().replace(/\\n/g, '\n').replace(/^["']|["']$/g, '');
+  const tries = [];
+  const m = /-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/.exec(raw);
+  const label = m ? m[1] : '';
+  const wrap = (lbl, b64) => `-----BEGIN ${lbl}-----\n${b64.replace(/[^A-Za-z0-9+/=]/g, '').match(/.{1,64}/g)?.join('\n') || ''}\n-----END ${lbl}-----\n`;
+  if (m && !/Proc-Type|DEK-Info/.test(m[2])) tries.push({ key: wrap(label, m[2]), format: 'pem' });
+  if (m) tries.push({ key: raw, format: 'pem' });
+  if (!m && raw) {
+    const dec = Buffer.from(raw.replace(/\s/g, ''), 'base64');
+    const inner = /-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/.exec(dec.toString('latin1'));
+    if (inner) tries.push({ key: wrap(inner[1], inner[2]), format: 'pem' });
+    tries.push({ key: dec, format: 'der', type: 'pkcs8' }, { key: dec, format: 'der', type: 'pkcs1' });
+  }
+  const pass = env.UPC_PRIVATE_KEY_PASS || undefined;
+  for (const t of tries) { try { const k = crypto.createPrivateKey(pass ? { ...t, passphrase: pass } : t); if (k.asymmetricKeyType === 'rsa') return (upcKeyCache = k); } catch { /* наступний варіант */ } }
+  if (raw) console.error(`upc key unreadable: label=${label || 'none'} length=${raw.length} lines=${raw.split('\n').length} encrypted=${/ENCRYPTED|Proc-Type/.test(raw)}`);
+  return (upcKeyCache = null);
+}
+export const upcReady = () => !!(upcMode() && env.UPC_MERCHANT_ID && env.UPC_TERMINAL_ID && env.UPC_GATEWAY_CERT && upcKey());
 export const UPC_CURRENCY = '980';
 export const kopecks = (n) => String(Math.round(Number(n) * 100));
 const upcAlgo = () => (['sha1', 'sha256', 'sha512'].includes(env.UPC_SIGN_ALGO) ? env.UPC_SIGN_ALGO : 'sha1');
@@ -125,7 +148,7 @@ const upcAlgo = () => (['sha1', 'sha256', 'sha512'].includes(env.UPC_SIGN_ALGO) 
 // Підпис запиту: MerchantID;TerminalID;PurchaseTime;OrderID;Currency;TotalAmount;SD; → RSA → base64
 export function upcSign(f) {
   const data = `${f.MerchantID};${f.TerminalID};${f.PurchaseTime};${f.OrderID};${f.Currency};${f.TotalAmount};${f.SD};`;
-  return crypto.sign(upcAlgo(), Buffer.from(data, 'utf8'), pem(env.UPC_PRIVATE_KEY)).toString('base64');
+  return crypto.sign(upcAlgo(), Buffer.from(data, 'utf8'), upcKey()).toString('base64');
 }
 export function upcForm(order, lang) {
   const k = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
