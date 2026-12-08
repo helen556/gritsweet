@@ -1,7 +1,7 @@
 // Тексти інтерфейсу: українська (основна) та англійська.
 export const ui = {
   uk: {
-    nav: { home: 'Головна', catalog: 'Каталог', about: 'Про компанію', production: 'Виробництво', cold: 'Культура холодного віджиму', seeds: 'Енциклопедія насіння', wholesale: 'Оптовим покупцям', contacts: 'Контакти', cart: 'Кошик', delivery: 'Доставка', payment: 'Оплата', returns: 'Повернення та обмін', offer: 'Публічна оферта', privacy: 'Політика конфіденційності', checkout: 'Оформлення замовлення' },
+    nav: { home: 'Головна', catalog: 'Каталог', about: 'Про компанію', production: 'Виробництво', cold: 'Культура холодного віджиму', seeds: 'Енциклопедія насіння', wholesale: 'Оптові закупівлі', export: 'Експорт', offers: 'Комерційні пропозиції', deliveryPay: 'Доставка та оплата', contacts: 'Контакти', cart: 'Кошик', delivery: 'Доставка', payment: 'Оплата', returns: 'Повернення та обмін', offer: 'Публічна оферта', privacy: 'Політика конфіденційності', checkout: 'Оформлення замовлення' },
     a11y: { skip: 'Перейти до змісту', lang: 'Мова', currency: 'Валюта', search: 'Пошук товарів', menu: 'Меню', close: 'Закрити', mainNav: 'Основна навігація', crumbs: 'Навігаційний шлях' },
     search: { ph: 'Яку олію шукаєте?' },
     footer: { tagline: 'Сила українського врожаю у чистому вигляді. Олії власного виробництва, Одеса.', shop: 'Магазин', info: 'Покупцям', legal: 'Реквізити', sticks: 'Олії у стіках', rights: 'Усі права захищено.', made: 'Вироблено в Україні', paysAria: 'Приймаємо до оплати' },
@@ -17,11 +17,13 @@ export const ui = {
     spec: { official: 'Найменування', composition: 'Склад', method: 'Спосіб виробництва', taste: 'Смак і аромат', uses: 'Застосування', storage: 'Умови зберігання', shelf: 'Строк придатності', container: 'Тара', volumes: 'Доступні об’єми', maker: 'Виробник', tu: 'Нормативний документ', processing: 'Обробка' },
     js: {
       cur: { note: 'Орієнтовно за курсом НБУ на {d}. Оплата — у гривні.', fail: 'Курс НБУ тимчасово недоступний — показуємо ціни в гривні.' },
+      ws: { more: 'Додайте ще {n} л до замовлення, щоб отримати оптові ціни.', on: 'Вітаємо! Для вашого замовлення активовано оптові ціни.', vol: 'Обсяг замовлення: {n} л з 20 л', save: 'Ваша економія:', saveRow: 'Економія (оптові ціни)', from: 'Опт від 20 л:', tag: 'оптова ціна' }, askBtn: 'Уточнити ціну',
       uah: 'грн', added: 'Додано до кошика', toCart: 'Перейти до кошика', empty: 'Кошик порожній.', emptyCta: 'Перейти до каталогу',
       less: 'Менше', more: 'Більше', remove: 'Видалити', each: 'за од.', items: 'Товари', delivery: 'Доставка', deliveryVal: 'за тарифами перевізника', discount: 'Знижка', total: 'До сплати', totalUah: 'Сума до сплати в гривні',
       unavailable: 'Цей товар зараз недоступний і не увійде до замовлення.', askPrice: 'Ціна уточнюється', inStock: 'Є в наявності', outStock: 'Немає в наявності', notFound: 'Нічого не знайдено', from: 'від',
-      err: { required: 'Заповніть це поле.', phone: 'Вкажіть коректний номер телефону.', email: 'Вкажіть коректну електронну адресу.', agree: 'Підтвердьте згоду з офертою та політикою конфіденційності.', empty: 'Кошик порожній — додайте товари.', server: 'Не вдалося оформити замовлення. Спробуйте ще раз або зателефонуйте нам.', storage: 'Онлайн-оформлення тимчасово недоступне. Зателефонуйте або напишіть нам — оформимо замовлення вручну.', changed: 'Ціни або наявність змінилися. Перевірте кошик і спробуйте ще раз.', net: 'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.' },
-      sending: 'Надсилаємо…', submit: 'Підтвердити замовлення', pay: 'Перейти до оплати', sent: 'Запит надіслано. Менеджер зв’яжеться з вами.',
+      err: { agreeB2b: 'Підтвердьте згоду з політикою конфіденційності.', rate: 'Забагато заявок за короткий час. Спробуйте пізніше або зателефонуйте нам.', b2b: 'Не вдалося надіслати заявку. Спробуйте ще раз або зв’яжіться з нами:', required: 'Заповніть це поле.', phone: 'Вкажіть коректний номер телефону.', email: 'Вкажіть коректну електронну адресу.', agree: 'Підтвердьте згоду з офертою та політикою конфіденційності.', empty: 'Кошик порожній — додайте товари.', server: 'Не вдалося оформити замовлення. Спробуйте ще раз або зателефонуйте нам.', storage: 'Онлайн-оформлення тимчасово недоступне. Зателефонуйте або напишіть нам — оформимо замовлення вручну.', changed: 'Ціни або наявність змінилися. Перевірте кошик і спробуйте ще раз.', net: 'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.' },
+      playVideo: 'Відтворити відео',
+      sending: 'Надсилаємо…', submit: 'Підтвердити замовлення', pay: 'Перейти до оплати', sent: 'Дякуємо! Заявку надіслано. Менеджер зв’яжеться з вами.',
       np: { city: 'Почніть вводити назву населеного пункту', wh: 'Номер або адреса відділення / поштомата' },
       st: {
         loading: 'Перевіряємо статус…', notfound: 'Замовлення не знайдено. Перевірте посилання або зв’яжіться з нами.',
@@ -35,7 +37,7 @@ export const ui = {
     },
   },
   en: {
-    nav: { home: 'Home', catalog: 'Catalogue', about: 'About', production: 'Production', cold: 'Cold-Pressing Culture', seeds: 'Seed Encyclopedia', wholesale: 'Wholesale', contacts: 'Contacts', cart: 'Cart', delivery: 'Delivery', payment: 'Payment', returns: 'Returns and Exchange', offer: 'Public Offer', privacy: 'Privacy Policy', checkout: 'Checkout' },
+    nav: { home: 'Home', catalog: 'Catalogue', about: 'About', production: 'Production', cold: 'Cold-Pressing Culture', seeds: 'Seed Encyclopedia', wholesale: 'Wholesale', export: 'Export', offers: 'Commercial Offers', deliveryPay: 'Delivery & Payment', contacts: 'Contacts', cart: 'Cart', delivery: 'Delivery', payment: 'Payment', returns: 'Returns and Exchange', offer: 'Public Offer', privacy: 'Privacy Policy', checkout: 'Checkout' },
     a11y: { skip: 'Skip to content', lang: 'Language', currency: 'Currency', search: 'Search products', menu: 'Menu', close: 'Close', mainNav: 'Main navigation', crumbs: 'Breadcrumbs' },
     search: { ph: 'Which oil are you looking for?' },
     footer: { tagline: 'The power of Ukraine’s harvest in its purest form. Oils of our own production, Odesa.', shop: 'Shop', info: 'For customers', legal: 'Company details', sticks: 'Oil Sachets', rights: 'All rights reserved.', made: 'Made in Ukraine', paysAria: 'Accepted payment methods' },
@@ -51,11 +53,13 @@ export const ui = {
     spec: { official: 'Product name', composition: 'Ingredients', method: 'Production method', taste: 'Taste and aroma', uses: 'How to use', storage: 'Storage', shelf: 'Shelf life', container: 'Packaging', volumes: 'Available volumes', maker: 'Producer', tu: 'Specification', processing: 'Processing' },
     js: {
       cur: { note: 'Approximate, at the NBU rate of {d}. Payment is made in UAH.', fail: 'The NBU rate is temporarily unavailable — prices are shown in UAH.' },
+      ws: { more: 'Add {n} L more to your order to get wholesale prices.', on: 'Wholesale prices are now applied to your order.', vol: 'Order volume: {n} L of 20 L', save: 'You save:', saveRow: 'Saving (wholesale prices)', from: 'Wholesale from 20 L:', tag: 'wholesale price' }, askBtn: 'Request price',
       uah: 'UAH', added: 'Added to cart', toCart: 'View cart', empty: 'Your cart is empty.', emptyCta: 'Go to catalogue',
       less: 'Less', more: 'More', remove: 'Remove', each: 'each', items: 'Items', delivery: 'Delivery', deliveryVal: 'at the carrier’s rates', discount: 'Discount', total: 'Total due', totalUah: 'Amount due in UAH',
       unavailable: 'This item is currently unavailable and will not be included in the order.', askPrice: 'Price on request', inStock: 'In stock', outStock: 'Out of stock', notFound: 'Nothing found', from: 'from',
-      err: { required: 'Please fill in this field.', phone: 'Please enter a valid phone number.', email: 'Please enter a valid e-mail address.', agree: 'Please accept the public offer and the privacy policy.', empty: 'Your cart is empty — add some products.', server: 'We could not place the order. Please try again or call us.', storage: 'Online ordering is temporarily unavailable. Call or write to us and we will place the order manually.', changed: 'Prices or availability have changed. Please review your cart and try again.', net: 'No connection to the server. Check your internet and try again.' },
-      sending: 'Sending…', submit: 'Confirm order', pay: 'Proceed to payment', sent: 'Request sent. A manager will contact you.',
+      err: { agreeB2b: 'Please accept the privacy policy.', rate: 'Too many requests in a short time. Please try later or call us.', b2b: 'The request could not be sent. Please try again or contact us:', required: 'Please fill in this field.', phone: 'Please enter a valid phone number.', email: 'Please enter a valid e-mail address.', agree: 'Please accept the public offer and the privacy policy.', empty: 'Your cart is empty — add some products.', server: 'We could not place the order. Please try again or call us.', storage: 'Online ordering is temporarily unavailable. Call or write to us and we will place the order manually.', changed: 'Prices or availability have changed. Please review your cart and try again.', net: 'No connection to the server. Check your internet and try again.' },
+      playVideo: 'Play video',
+      sending: 'Sending…', submit: 'Confirm order', pay: 'Proceed to payment', sent: 'Thank you! Your request has been sent. A manager will contact you.',
       np: { city: 'Start typing the name of the town', wh: 'Branch or parcel locker number / address' },
       st: {
         loading: 'Checking status…', notfound: 'Order not found. Check the link or contact us.',

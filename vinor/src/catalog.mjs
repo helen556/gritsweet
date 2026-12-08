@@ -2,9 +2,15 @@
 // Звідси беруться сторінки каталогу, товарні картки, кошик і серверна перевірка цін (api/).
 // Щоб змінити ціну, наявність, фото чи додати об'єм — правте лише цей файл.
 //
-// price: базова ціна в гривнях (UAH) або null — «ціна уточнюється», товар не продається.
+// price: роздрібна ціна в гривнях (UAH) за одиницю тари або null — «ціна уточнюється», товар не продається.
+// wholesale: оптова ціна за одиницю тари (діє, коли в кошику сумарно від WHOLESALE_MIN_ML) або null — опту немає.
+// Джерело цін: комерційна пропозиція ТОВ «ВІНОР» вих. № 07/12-1 від 07.12.2026 (з ПДВ 20 %, без доставки).
 // available: false — «немає в наявності», купити не можна.
 // published: false — позиція збережена в даних, але на сайті не показується.
+
+// Оптові ціни діють, коли сумарний об’єм замовлення — від 20 літрів (будь-який набір видів і фасувань).
+export const WHOLESALE_MIN_ML = 20000;
+export const PRICE_DATE = '07.12.2026';
 
 export const TU = 'ТУ У 10.4-46365845-001:2026';
 
@@ -61,17 +67,17 @@ export const products = [
     storage: STORAGE,
     images: ['bottle-sunflower-unrefined', 'seed-sunflower', 'oil-stream-gold'],
     imageNote: {
-      uk: 'На фото пляшка 500 мл. Фото тари 1, 5 та 10 л готується.',
-      en: 'The photo shows a 500 ml bottle. Photos of the 1, 5 and 10 L containers are on the way.',
+      uk: 'На фото пляшка 500 мл. Фото іншої тари готується.',
+      en: 'The photo shows a 500 ml bottle. Photos of the other sizes are on the way.',
     },
+    defaultVariant: 'sun-u-1l',
     variants: [
-      { id: 'sun-u-1l', sku: 'VN-SUN-U-1000', volMl: 1000, label: l(1), price: 65, available: true, published: true, container: PET },
-      { id: 'sun-u-5l', sku: 'VN-SUN-U-5000', volMl: 5000, label: l(5), price: null, available: true, published: true, container: PET },
-      { id: 'sun-u-10l', sku: 'VN-SUN-U-10000', volMl: 10000, label: l(10), price: null, available: true, published: true, container: CAN },
-      // Позиції чинного сайту поза затвердженим переліком — збережені, не опубліковані.
-      { id: 'bsun02', sku: 'VN-SUN-U-0200', volMl: 200, label: ml(200), price: 29, available: true, published: false, container: PET },
-      { id: 'bsun05', sku: 'VN-SUN-U-0500', volMl: 500, label: ml(500), price: 63, available: true, published: false, container: PET },
-      // Стара ціна 5 л (572 грн) не узгоджується з ціною 1 л (65 грн) — потребує підтвердження.
+      { id: 'bsun02', sku: 'VN-SUN-U-0200', volMl: 200, label: ml(200), price: 15.6, wholesale: 14.4, available: true, published: true, container: PET },
+      { id: 'bsun05', sku: 'VN-SUN-U-0500', volMl: 500, label: ml(500), price: 39.6, wholesale: 34.8, available: true, published: true, container: PET },
+      { id: 'sun-u-1l', sku: 'VN-SUN-U-1000', volMl: 1000, label: l(1), price: 78, wholesale: 70.8, available: true, published: true, container: PET },
+      { id: 'sun-u-5l', sku: 'VN-SUN-U-5000', volMl: 5000, label: l(5), price: 390, wholesale: 351.6, available: true, published: true, container: PET },
+      { id: 'sun-u-10l', sku: 'VN-SUN-U-10000', volMl: 10000, label: l(10), price: null, wholesale: null, available: true, published: true, container: CAN },
+      // Стара позиція чинного сайту (дубль 5 л зі старою ціною) — збережена, не опублікована.
       { id: 'bsun5', sku: 'VN-SUN-X-5000', volMl: 5000, label: l(5), price: 572, available: true, published: false, container: PET },
     ],
   },
@@ -156,11 +162,13 @@ export const products = [
     // Строк придатності лляної олії — 62 доби, як на етикетці (підтверджено замовником 02.12.2026); решта олій — 1 рік за ТУ.
     shelfLife: { uk: '62 доби', en: '62 days' },
     images: ['bottle-flax-500', 'seed-flax', 'oil-stream-gold'],
+    imageNote: { uk: 'На фото пляшки 200 і 500 мл. Фото тари 1 і 5 л готується.', en: 'The photos show 200 and 500 ml bottles. Photos of the 1 and 5 L sizes are on the way.' },
+    defaultVariant: 'flax-500',
     variants: [
-      { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'flax-500', img: 'bottle-flax-500', sku: 'VN-FLX-U-0500', volMl: 500, label: ml(500), price: 165, available: true, published: true, container: PET },
-      { id: 'bflax1', sku: 'VN-FLX-U-1000', volMl: 1000, label: l(1), price: 330, available: true, published: false, container: PET },
-      { id: 'bflax5', sku: 'VN-FLX-U-5000', volMl: 5000, label: l(5), price: 1650, available: true, published: false, container: PET },
+      { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'flax-500', img: 'bottle-flax-500', sku: 'VN-FLX-U-0500', volMl: 500, label: ml(500), price: 198, wholesale: 178.8, available: true, published: true, container: PET },
+      { id: 'bflax1', sku: 'VN-FLX-U-1000', volMl: 1000, label: l(1), price: 396, wholesale: 356.4, available: true, published: true, container: PET },
+      { id: 'bflax5', sku: 'VN-FLX-U-5000', volMl: 5000, label: l(5), price: 1980, wholesale: 1782, available: true, published: true, container: PET },
     ],
   },
   {
@@ -197,11 +205,13 @@ export const products = [
     },
     storage: STORAGE,
     images: ['bottle-pumpkin-500', 'seed-pumpkin', 'pumpkin-cut'],
+    imageNote: { uk: 'На фото пляшки 200 і 500 мл. Фото тари 1 і 5 л готується.', en: 'The photos show 200 and 500 ml bottles. Photos of the 1 and 5 L sizes are on the way.' },
+    defaultVariant: 'pumpkin-500',
     variants: [
-      { id: 'pumpkin-200', img: 'bottle-pumpkin-200', sku: 'VN-PMP-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'pumpkin-500', img: 'bottle-pumpkin-500', sku: 'VN-PMP-U-0500', volMl: 500, label: ml(500), price: 300, available: true, published: true, container: PET },
-      { id: 'bpumpkin1', sku: 'VN-PMP-U-1000', volMl: 1000, label: l(1), price: 600, available: true, published: false, container: PET },
-      { id: 'bpumpkin5', sku: 'VN-PMP-U-5000', volMl: 5000, label: l(5), price: 3000, available: true, published: false, container: PET },
+      { id: 'pumpkin-200', img: 'bottle-pumpkin-200', sku: 'VN-PMP-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'pumpkin-500', img: 'bottle-pumpkin-500', sku: 'VN-PMP-U-0500', volMl: 500, label: ml(500), price: 360, wholesale: 324, available: true, published: true, container: PET },
+      { id: 'bpumpkin1', sku: 'VN-PMP-U-1000', volMl: 1000, label: l(1), price: 720, wholesale: 648, available: true, published: true, container: PET },
+      { id: 'bpumpkin5', sku: 'VN-PMP-U-5000', volMl: 5000, label: l(5), price: 3600, wholesale: 3240, available: true, published: true, container: PET },
     ],
   },
   {
@@ -238,11 +248,12 @@ export const products = [
     },
     storage: STORAGE,
     images: ['oil-stream-gold'],
+    defaultVariant: 'sesame-500',
     variants: [
-      { id: 'sesame-200', sku: 'VN-SES-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'sesame-500', sku: 'VN-SES-U-0500', volMl: 500, label: ml(500), price: 375, available: true, published: true, container: PET },
-      { id: 'bsesame1', sku: 'VN-SES-U-1000', volMl: 1000, label: l(1), price: 750, available: true, published: false, container: PET },
-      { id: 'bsesame5', sku: 'VN-SES-U-5000', volMl: 5000, label: l(5), price: 3750, available: true, published: false, container: PET },
+      { id: 'sesame-200', sku: 'VN-SES-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'sesame-500', sku: 'VN-SES-U-0500', volMl: 500, label: ml(500), price: 450, wholesale: 405.6, available: true, published: true, container: PET },
+      { id: 'bsesame1', sku: 'VN-SES-U-1000', volMl: 1000, label: l(1), price: 900, wholesale: 810, available: true, published: true, container: PET },
+      { id: 'bsesame5', sku: 'VN-SES-U-5000', volMl: 5000, label: l(5), price: 4500, wholesale: 4050, available: true, published: true, container: PET },
     ],
   },
   {
@@ -279,11 +290,13 @@ export const products = [
     },
     storage: STORAGE,
     images: ['bottle-cumin-500', 'seed-cumin', 'oil-stream-gold'],
+    imageNote: { uk: 'На фото пляшки 200 і 500 мл. Фото тари 1 і 5 л готується.', en: 'The photos show 200 and 500 ml bottles. Photos of the 1 and 5 L sizes are on the way.' },
+    defaultVariant: 'cumin-500',
     variants: [
-      { id: 'cumin-200', sku: 'VN-BCM-U-0200', volMl: 200, label: ml(200), price: null, available: true, published: true, container: PET },
-      { id: 'cumin-500', img: 'bottle-cumin-500', sku: 'VN-BCM-U-0500', volMl: 500, label: ml(500), price: 600, available: true, published: true, container: PET },
-      { id: 'bcumin1', sku: 'VN-BCM-U-1000', volMl: 1000, label: l(1), price: 1200, available: true, published: false, container: PET },
-      { id: 'bcumin5', sku: 'VN-BCM-U-5000', volMl: 5000, label: l(5), price: 6000, available: true, published: false, container: PET },
+      { id: 'cumin-200', sku: 'VN-BCM-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'cumin-500', img: 'bottle-cumin-500', sku: 'VN-BCM-U-0500', volMl: 500, label: ml(500), price: 720, wholesale: 648, available: true, published: true, container: PET },
+      { id: 'bcumin1', sku: 'VN-BCM-U-1000', volMl: 1000, label: l(1), price: 1440, wholesale: 1296, available: true, published: true, container: PET },
+      { id: 'bcumin5', sku: 'VN-BCM-U-5000', volMl: 5000, label: l(5), price: 7200, wholesale: 6480, available: true, published: true, container: PET },
     ],
   },
   {
@@ -373,7 +386,7 @@ export function variantIndex() {
   const idx = {};
   for (const p of products) {
     for (const v of p.variants) {
-      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: v.img || p.images[0], feedImage: v.img || p.feedImage || p.images[0], feedTitle: v.feedTitle || (p.feedTitle ? `${p.feedTitle}, ${v.label.uk}` : `${p.name.uk} VINOR, ${v.label.uk}`), gtin: v.gtin || '', isSticks: !!p.isSticks };
+      idx[v.id] = { ...v, productId: p.id, slug: p.slug, productName: p.name, image: v.img || p.images[0], feedImage: v.img || p.feedImage || p.images[0], feedTitle: v.feedTitle || (p.feedTitle ? `${p.feedTitle}, ${v.label.uk}` : `${p.name.uk} VINOR, ${v.label.uk}`), gtin: v.gtin || '', isSticks: !!p.isSticks, oil: p.oil, processing: p.processing };
     }
   }
   return idx;
@@ -381,4 +394,20 @@ export function variantIndex() {
 
 export function isPurchasable(v) {
   return !!(v && v.published && v.available && typeof v.price === 'number' && v.price > 0);
+}
+
+// Єдина формула ціни кошика — для сервера (api/) і для перевірок. Клієнт (static/js/app.js) рахує так само.
+// lines: [{ v: <варіант з variantIndex>, qty }]. Повертає ціни за одиницю, суми, загальний об’єм і ознаку опту.
+export function priceCart(lines) {
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const ml = lines.reduce((a, x) => a + x.v.volMl * x.qty, 0);
+  const wholesale = ml >= WHOLESALE_MIN_ML;
+  let total = 0, retailTotal = 0;
+  const items = lines.map(({ v, qty }) => {
+    const unit = wholesale && typeof v.wholesale === 'number' ? v.wholesale : v.price;
+    const sum = r2(unit * qty), retail = r2(v.price * qty);
+    total = r2(total + sum); retailTotal = r2(retailTotal + retail);
+    return { v, qty, unit, sum, retailUnit: v.price, isWholesale: unit !== v.price };
+  });
+  return { items, total, retailTotal, saving: r2(retailTotal - total), ml, wholesale };
 }

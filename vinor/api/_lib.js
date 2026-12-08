@@ -1,6 +1,6 @@
 // Спільна серверна логіка VINOR (Vercel Functions). Секрети — лише зі змінних середовища.
 import crypto from 'node:crypto';
-import { variantIndex, isPurchasable } from '../src/catalog.mjs';
+import { variantIndex, isPurchasable, priceCart } from '../src/catalog.mjs';
 
 export const env = process.env;
 export const INDEX = variantIndex();
@@ -48,8 +48,7 @@ export async function rpc(fn, args) {
 /* ── Серверна перевірка кошика: ціни та наявність беруться ЛИШЕ з каталогу на сервері ── */
 export function priceItems(items, lang) {
   if (!Array.isArray(items) || !items.length || items.length > 60) return { error: 'empty' };
-  const out = [];
-  let total = 0;
+  const picked = [];
   const seen = new Set();
   for (const it of items) {
     const v = INDEX[String(it?.id)];
@@ -57,11 +56,12 @@ export function priceItems(items, lang) {
     if (!v || !Number.isInteger(qty) || qty < 1 || qty > 999 || seen.has(v.id)) return { error: 'invalid' };
     if (!isPurchasable(v)) return { error: 'changed' };
     seen.add(v.id);
-    const sum = Math.round(v.price * qty * 100) / 100;
-    total += sum;
-    out.push({ id: v.id, sku: v.sku, name: `${v.productName[lang]}, ${v.label[lang]}`, price: v.price, qty, sum });
+    picked.push({ v, qty });
   }
-  return { items: out, total: Math.round(total * 100) / 100 };
+  // Оптові ціни вмикаються автоматично від 20 л сумарно — рахує сервер, клієнтським цінам не довіряємо.
+  const c = priceCart(picked);
+  const out = c.items.map((i) => ({ id: i.v.id, sku: i.v.sku, name: `${i.v.productName[lang]}, ${i.v.label[lang]}`, price: i.unit, retail_price: i.retailUnit, wholesale: i.isWholesale, qty: i.qty, sum: i.sum }));
+  return { items: out, total: c.total, retailTotal: c.retailTotal, saving: c.saving, liters: c.ml / 1000, wholesale: c.wholesale };
 }
 
 /* ── Portmone ── */
@@ -208,6 +208,15 @@ export async function notifyManager(text) {
   try {
     await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }) });
     return true;
+  } catch { return false; }
+}
+// Лист менеджеру на корпоративну пошту (заявки з форм). Потребує RESEND_API_KEY і MAIL_FROM; адресат — MAIL_TO або vinor.trade@gmail.com.
+export const mailReady = () => !!(env.RESEND_API_KEY && env.MAIL_FROM);
+export async function mailManager(subject, text, replyTo) {
+  if (!mailReady()) return false;
+  try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` }, body: JSON.stringify({ from: env.MAIL_FROM, to: env.MAIL_TO || 'vinor.trade@gmail.com', subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }) });
+    return r.ok;
   } catch { return false; }
 }
 export async function mailCustomer(to, subject, text) {

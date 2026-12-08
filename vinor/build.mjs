@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, cpSync, rmSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from './src/site.mjs';
-import { products, variantIndex, isPurchasable, publishedVariants, IMAGE_BG, imageFit } from './src/catalog.mjs';
+import { WHOLESALE_MIN_ML, products, variantIndex, isPurchasable, publishedVariants, IMAGE_BG, imageFit } from './src/catalog.mjs';
 import { ui } from './src/ui.mjs';
 import { buildPages } from './src/pages.mjs';
 
@@ -39,10 +39,13 @@ function layout(c, p) {
   const pathUk = p.path, pathEn = '/en' + p.path;
   const self = site.origin + (lang === 'uk' ? pathUk : pathEn);
   const nav = [
-    ['/', t.nav.home], ['/catalog/', t.nav.catalog], ['/about/', t.nav.about], ['/production/', t.nav.production],
-    ['/cold-pressed/', t.nav.cold], ['/seeds/', t.nav.seeds], ['/wholesale/', t.nav.wholesale], ['/contacts/', t.nav.contacts],
+    ['/', t.nav.home], ['/catalog/', t.nav.catalog], ['/wholesale/', t.nav.wholesale], ['/export/', t.nav.export],
+    ['/offers/', t.nav.offers], ['/about/', t.nav.about], ['/delivery/', t.nav.deliveryPay], ['/contacts/', t.nav.contacts],
   ];
-  const navHtml = nav.map(([h, n]) => `<a href="${u(h)}"${p.path === h || (h !== '/' && p.path.startsWith(h)) ? ' aria-current="page"' : ''}>${n}</a>`).join('');
+  const cur1 = (h) => (p.path === h || (h !== '/' && p.path.startsWith(h)) || (h === '/delivery/' && p.path === '/payment/') ? ' aria-current="page"' : '');
+  // У мобільному меню додатково доступні розділи про виробництво.
+  const drawerNav = [...nav.slice(0, 6), ['/production/', t.nav.production], ['/cold-pressed/', t.nav.cold], ['/seeds/', t.nav.seeds], ...nav.slice(6)].map(([h, n]) => `<a href="${u(h)}"${cur1(h)}>${n}</a>`).join('');
+  const navHtml = nav.map(([h, n]) => `<a href="${u(h)}"${cur1(h)}>${n}</a>`).join('');
   const langSeg = `<div class="seg seg--lang" role="group" aria-label="${t.a11y.lang}"><a href="${pathUk}" hreflang="uk" data-lang="uk"${lang === 'uk' ? ' aria-current="true"' : ''}>UA</a><a href="${pathEn}" hreflang="en" data-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>EN</a></div>`;
   const curSeg = c.cur('seg seg--cur');
   const org = {
@@ -97,7 +100,7 @@ ${ld}
 </header>
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__top"><a class="logo" href="${u('/')}">VINOR</a><button class="icon-btn" type="button" data-menu-close aria-label="${t.a11y.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav aria-label="${t.a11y.mainNav}">${navHtml}</nav>
+  <nav aria-label="${t.a11y.mainNav}">${drawerNav}</nav>
   <p><a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="tel:${site.phone2Href}">${site.phone2}</a><br><a href="mailto:${site.email}">${site.email}</a>${site.showInstagram ? `<br><a href="${site.instagram}" target="_blank" rel="noopener">Instagram ${site.instagramName}</a>` : ''}</p>
 </div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="${t.a11y.search}">
@@ -116,7 +119,7 @@ ${p.body}
       </div>
       <div>
         <h2>${t.footer.shop}</h2>
-        <ul>${[['/catalog/', t.nav.catalog], ['/catalog/oil-sticks/', t.footer.sticks], ['/wholesale/', t.nav.wholesale], ['/production/', t.nav.production], ['/cold-pressed/', t.nav.cold], ['/seeds/', t.nav.seeds], ['/about/', t.nav.about]].map(([h, n]) => `<li><a href="${u(h)}">${n}</a></li>`).join('')}</ul>
+        <ul>${[['/catalog/', t.nav.catalog], ['/catalog/oil-sticks/', t.footer.sticks], ['/wholesale/', t.nav.wholesale], ['/export/', t.nav.export], ['/offers/', t.nav.offers], ['/production/', t.nav.production], ['/cold-pressed/', t.nav.cold], ['/seeds/', t.nav.seeds], ['/about/', t.nav.about]].map(([h, n]) => `<li><a href="${u(h)}">${n}</a></li>`).join('')}</ul>
       </div>
       <div>
         <h2>${t.footer.info}</h2>
@@ -168,12 +171,12 @@ for (const lang of LANGS) {
   for (const [id, v] of Object.entries(idx)) {
     if (!v.published) continue;
     variants[id] = {
-      n: c.L(v.productName), l: c.L(v.label), p: v.price, ok: isPurchasable(v), av: v.available, sku: v.sku,
+      n: c.L(v.productName), l: c.L(v.label), p: v.price, w: typeof v.wholesale === 'number' ? v.wholesale : null, ok: isPurchasable(v), av: v.available, sku: v.sku,
       img: '/img/' + c.pimg(v.image) + '-sm.webp', url: c.u('/catalog/' + v.slug + '/'), pid: v.productId, vol: v.volMl, big: v.img ? c.pimg(v.img) : '', bg: v.img ? IMAGE_BG[v.img] || '' : '', fit: v.img ? imageFit(v.img) : '',
     };
   }
   const search = products.map((p) => ({ n: c.L(p.name), s: c.L(p.short), url: c.u('/catalog/' + p.slug + '/'), from: Math.min(...publishedVariants(p).filter((v) => v.price).map((v) => v.price), Infinity) }));
-  const VN = { lang, base: lang === 'uk' ? '' : '/en', variants, search, t: ui[lang].js, analytics: site.analytics, email: site.email, phone: site.phone };
+  const VN = { lang, base: lang === 'uk' ? '' : '/en', wsMl: WHOLESALE_MIN_ML, variants, search, t: ui[lang].js, analytics: site.analytics, email: site.email, phone: site.phone };
   mkdirSync(join(out, 'js'), { recursive: true });
   writeFileSync(join(out, 'js', `catalog.${lang}.js`), 'window.VN=' + JSON.stringify(VN) + ';');
 }

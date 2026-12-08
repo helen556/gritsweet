@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { products, categories, oilNames, processingNames, publishedVariants, productCategories, isPurchasable, TU, IMAGE_BG, imageFit } from './catalog.mjs';
 import { seeds } from './seeds.mjs';
+import { OFFER_DATE, exportOffers, offerDocs, requestKinds } from './commerce.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const legal = (name, lang) => readFileSync(join(here, 'legal', `${name}.${lang}.html`), 'utf8');
@@ -17,9 +18,11 @@ export function buildPages(c) {
   const banner = (image, alt, title, lead, items, eyebrow) => `<section class="banner">${img(image, alt, { sizes: '100vw', eager: true })}<div class="wrap">${crumbs(items)}${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1 class="h1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div></section>`;
   const breadcrumbLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[t.nav.home, '/'], ...items].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h ? { item: site.origin + u(h) } : {}) })) });
 
-  const priceHtml = (v) => (typeof v.price === 'number' ? `<span class="price" data-uah="${v.price}">${money(v.price)}</span>` : `<span class="price price--ask">${t.c.askPrice}</span>`);
+  const priceHtml = (v, p) => (typeof v.price === 'number'
+    ? `<span class="price" data-uah="${v.price}">${money(v.price)}</span>${typeof v.wholesale === 'number' ? `<small class="wsnote">${t.js.ws.from} <b data-uah="${v.wholesale}" data-plain>${money(v.wholesale)}</b></small>` : ''}`
+    : `<a class="price price--ask" href="${u('/wholesale/')}?item=${encodeURIComponent(`${p ? L(p.name) + ', ' : ''}${L(v.label)}`)}#request">${t.js.askBtn}</a>`);
   const stockHtml = (v) => (typeof v.price !== 'number' ? '' : v.available ? `<span class="stock">${t.c.inStock}</span>` : `<span class="stock stock--no">${t.c.outStock}</span>`);
-  const defVariant = (p) => publishedVariants(p).find(isPurchasable) || publishedVariants(p)[0];
+  const defVariant = (p) => publishedVariants(p).find((v) => v.id === p.defaultVariant && isPurchasable(v)) || publishedVariants(p).find(isPurchasable) || publishedVariants(p)[0];
   const BOTTLE_BG = IMAGE_BG;
   const isBottleShot = (n) => n in BOTTLE_BG;
   const bgAttr = (n) => (isBottleShot(n) ? ` style="background:${BOTTLE_BG[n]}"` : '');
@@ -36,7 +39,7 @@ export function buildPages(c) {
     <p>${L(p.short)}</p>
     <div class="vols" role="group" aria-label="${p.isSticks ? t.c.choose : t.c.volume}">${vs.map((v) => `<button type="button" class="vol" data-v="${v.id}" aria-pressed="${v.id === d.id}">${p.isSticks ? L(v.label).split(',')[0] : L(v.label)}</button>`).join('')}</div>
     <div class="card__foot">
-      <div><div data-price-slot>${priceHtml(d)}</div><div data-stock-slot style="margin-top:8px">${stockHtml(d)}</div></div>
+      <div><div data-price-slot>${priceHtml(d, p)}</div><div data-stock-slot style="margin-top:8px">${stockHtml(d)}</div></div>
       <button type="button" class="btn btn--sm" data-add="${d.id}"${isPurchasable(d) ? '' : ' disabled'}>${t.c.buy}</button>
     </div>
   </div>
@@ -54,10 +57,11 @@ export function buildPages(c) {
 <section class="hero" id="hero" data-final-at="8.9">
   <h1 class="sr">VINOR — ${t.slogan}. ${t.sub}</h1>
   <div class="hero__stage">
-    <video class="hero__d" muted playsinline preload="metadata" poster="/img/hero-first.webp" data-final="/img/hero-final-${lang}.webp" aria-hidden="true">
-      <source data-src="/video/hero-${lang}.webm" type="video/webm">
-      <source data-src="/video/hero-${lang}.mp4" type="video/mp4">
+    <video class="hero__d" autoplay muted playsinline webkit-playsinline preload="auto" poster="/img/hero-first.webp" data-final="/img/hero-final-${lang}.webp" aria-hidden="true" disablepictureinpicture>
+      <source src="/video/hero-${lang}.mp4" type="video/mp4; codecs=avc1.640028">
+      <source src="/video/hero-${lang}.webm" type="video/webm; codecs=vp9">
     </video>
+    <noscript><img src="/img/hero-final-${lang}.webp" alt=""></noscript>
     <div class="hero__cta">
       <a class="btn btn--gold" href="${u('/catalog/')}">${t.c.toCatalog}</a>
       <a class="btn btn--ghost" href="${u('/production/')}">${t.c.toProduction}</a>
@@ -123,9 +127,15 @@ ${ukraineBlock()}
 </section>
 
 <section class="sec olive">
-  <div class="wrap split">
-    <div class="a stack rv" style="--gap:20px"><p class="eyebrow">${t.nav.wholesale}</p><h2 class="h2">${T('Працюємо з магазинами, мережами та HoReCa', 'We work with shops, chains and HoReCa')}</h2></div>
-    <div class="b stack rv" style="--gap:24px;--d:.12s"><p class="lead">${T('Надішліть запит — менеджер підготує комерційну пропозицію під ваш обсяг і формат тари.', 'Send a request and a manager will prepare a commercial offer for your volume and packaging format.')}</p><p><a class="btn btn--gold" href="${u('/wholesale/')}">${T('Надіслати запит', 'Send a request')}</a></p></div>
+  <div class="wrap split split--top">
+    <div class="a stack rv" style="--gap:20px"><p class="eyebrow">${t.nav.wholesale}</p><h2 class="h2">${T('Оптові ціни — від 20 літрів', 'Wholesale prices from 20 litres')}</h2><p class="lead">${T('Для торговельних мереж і магазинів, дистриб’юторів, ресторанів, виробничих підприємств і підприємців.', 'For retail chains and shops, distributors, restaurants, manufacturers and entrepreneurs.')}</p></div>
+    <div class="b stack rv" style="--gap:24px;--d:.12s"><p>${T('Оптова ціна вмикається в кошику автоматично, щойно в замовленні набирається 20 літрів — у будь-якому наборі видів олії та фасувань. Можливі індивідуальне фасування, виробництво під вашою торговою маркою (Private Label), рафінована олія та порційні стіки на замовлення.', 'The wholesale price switches on in the cart automatically once an order reaches 20 litres — in any mix of oils and sizes. Custom packaging, private label production, refined oil and single-serve sachets are available to order.')}</p><div class="btnrow"><a class="btn btn--gold" href="${u('/wholesale/')}#prices">${T('Переглянути оптові ціни', 'View wholesale prices')}</a><a class="btn btn--ghost" href="${u('/wholesale/')}#request">${T('Отримати комерційну пропозицію', 'Get a commercial offer')}</a></div></div>
+  </div>
+</section>
+<section class="sec dark">
+  <div class="wrap split split--top">
+    <div class="a stack rv" style="--gap:20px"><p class="eyebrow">${T('Експорт', 'International Trade / Export')}</p><h2 class="h2">${T('Постачаємо олію на міжнародний ринок', 'Supplying oil to the international market')}</h2></div>
+    <div class="b stack rv" style="--gap:24px;--d:.12s"><p class="lead">${T('Олія соняшникова нерафінована технічна наливом — з доставкою до Румунії та Туреччини. Умови кожної поставки фіксуються контрактом.', 'Unrefined technical sunflower oil in bulk, delivered to Romania and Türkiye. The terms of each shipment are fixed by contract.')}</p><div class="btnrow"><a class="btn btn--gold" href="${u('/export/')}">${T('Розділ «Експорт»', 'Export section')}</a><a class="btn btn--ghost" href="${u('/offers/')}">${t.nav.offers}</a></div></div>
   </div>
 </section>`,
   });
@@ -225,7 +235,7 @@ ${ukraineBlock()}
         <p class="meta" style="margin-bottom:8px">${p.isSticks ? t.c.choose : t.c.volume}</p>
         <div class="vols" role="group" aria-label="${p.isSticks ? t.c.choose : t.c.volume}">${vs.map((v) => `<button type="button" class="vol" data-v="${v.id}" aria-pressed="${v.id === d.id}">${L(v.label)}</button>`).join('')}</div>
       </div>
-      <div class="pd__price"><div data-price-slot>${priceHtml(d)}</div>${cur()}<div data-stock-slot>${stockHtml(d)}</div></div>
+      <div class="pd__price"><div data-price-slot>${priceHtml(d, p)}</div>${cur()}<div data-stock-slot>${stockHtml(d)}</div></div>
       <p class="meta">${t.c.sku}: <span data-sku-slot>${d.sku}</span></p>
       <div class="buyrow">
         <div class="qty"><button type="button" data-q="-1" aria-label="${t.js.less}">−</button><input type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="${t.c.qty}" data-qty><button type="button" data-q="1" aria-label="${t.js.more}">+</button></div>
@@ -447,49 +457,169 @@ ${ukraineBlock()}
 </section>`,
   });
 
-  /* ───────── Оптовим покупцям ───────── */
+  /* ───────── B2B: спільні блоки (таблиці цін, форма заявки) ───────── */
+  const fmt = (n) => n.toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+  const uahTxt = (n) => (lang === 'uk' ? `${fmt(n)} грн` : `UAH ${fmt(n)}`);
+  // Таблиця оптового / роздрібного прайсу будується з каталогу: нерафіновані олії холодного віджиму з цінами.
+  const priceRows = products.filter((p) => !p.isSticks && p.processing === 'unrefined').map((p) => ({ p, byVol: Object.fromEntries(publishedVariants(p).filter(isPurchasable).map((v) => [v.volMl, v])) }));
+  const TABLE_VOLS = [500, 1000, 5000];
+  const volName = (ml) => (ml >= 1000 ? T(`${ml / 1000} л`, `${ml / 1000} L`) : T(`${String(ml / 1000).replace('.', ',')} л`, `${ml / 1000} L`));
+  const extraVols = priceRows.flatMap(({ p, byVol }) => Object.values(byVol).filter((v) => !TABLE_VOLS.includes(v.volMl)).map((v) => T(`${L(oilNames[p.oil])} олія є також у пляшці ${volName(v.volMl)} — ${uahTxt(v.price)} (опт ${uahTxt(v.wholesale)}).`, `${L(oilNames[p.oil])} oil is also available in a ${volName(v.volMl)} bottle — ${uahTxt(v.price)} (wholesale ${uahTxt(v.wholesale)}).`)));
+  const priceTable = () => `<div class="tblwrap"><table class="ptable">
+  <caption class="sr">${T('Ціни на нерафіновані олії холодного віджиму VINOR', 'Prices for VINOR unrefined cold-pressed oils')}</caption>
+  <thead><tr><th rowspan="2" scope="col">${T('Олія', 'Oil')}</th>${TABLE_VOLS.map((v) => `<th colspan="2" scope="colgroup">${volName(v)}</th>`).join('')}</tr>
+  <tr>${TABLE_VOLS.map(() => `<th scope="col">${T('роздріб', 'retail')}</th><th scope="col" class="ws">${T('опт', 'wholesale')}</th>`).join('')}</tr></thead>
+  <tbody>${priceRows.map(({ p, byVol }) => `<tr><th scope="row"><a href="${u('/catalog/' + p.slug + '/')}">${L(oilNames[p.oil])}</a></th>${TABLE_VOLS.map((ml) => (byVol[ml] ? `<td>${uahTxt(byVol[ml].price)}</td><td class="ws">${uahTxt(byVol[ml].wholesale)}</td>` : `<td colspan="2">${t.c.askPrice}</td>`)).join('')}</tr>`).join('')}</tbody>
+</table></div>
+<div class="pcards">${priceRows.map(({ p, byVol }) => `<div class="pcard"><h3><a href="${u('/catalog/' + p.slug + '/')}">${L(oilNames[p.oil])}</a></h3><table><thead><tr><th scope="col">${T('Об’єм', 'Size')}</th><th scope="col">${T('роздріб', 'retail')}</th><th scope="col" class="ws">${T('опт', 'wholesale')}</th></tr></thead><tbody>${Object.values(byVol).sort((x, y) => x.volMl - y.volMl).map((v) => `<tr><th scope="row">${volName(v.volMl)}</th><td>${uahTxt(v.price)}</td><td class="ws">${uahTxt(v.wholesale)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
+<p class="cap">${T(`Ціни вказано в гривнях за одиницю тари з ПДВ 20 %, без вартості доставки. Ціни орієнтовні; остаточні ціни та умови фіксуються на момент підписання договору. Оптова ціна діє для замовлення від 20 літрів (будь-який набір об’ємів і видів). Ціни чинні на ${L(OFFER_DATE)}.`, `Prices are in UAH per container including 20 % VAT, excluding delivery. Prices are indicative; final prices and terms are fixed when the contract is signed. The wholesale price applies to orders from 20 litres (any mix of sizes and oils). Prices as of ${L(OFFER_DATE)}.`)} ${extraVols.join(' ')}</p>`;
+  const exportTable = () => exportOffers.map((o) => `<div class="tblwrap"><table class="ptable ptable--exp">
+  <caption class="sr">${L(o.product)}</caption>
+  <thead><tr><th scope="col">${T('Країна призначення', 'Destination country')}</th><th scope="col">${T('Товар', 'Product')}</th><th scope="col" class="ws">${T('Ціна з доставкою', 'Delivered price')}, ${o.unitShort}</th></tr></thead>
+  <tbody>${o.destinations.map((d) => `<tr><th scope="row">${L(d.country)}</th><td>${L(o.product)}</td><td class="ws">${fmt(d.price)} ${o.unitShort}</td></tr>`).join('')}</tbody>
+</table></div>`).join('') + `<p class="cap">${T('Ціни вказано в доларах США за 1 метричну тонну з урахуванням вартості доставки до країни призначення. Ціни орієнтовні; остаточна вартість фіксується під час підписання контракту.', 'Prices are in US dollars per metric ton, including delivery to the destination country. Prices are indicative; the final price is fixed when the contract is signed.')}</p>`;
+  const pdfBtn = (doc, label, cls = 'btn btn--ghost') => `<a class="${cls}" href="${doc.file}" download data-doc="${doc.ref}">${label}</a>`;
+
+  // Форма заявки для корпоративних і міжнародних клієнтів. Надсилається на /api/wholesale (база + Telegram + e-mail).
+  const b2bForm = (id, { kind = 'offer', intl = false } = {}) => `<form class="form b2b" id="${id}" data-b2b novalidate>
+        <div class="field full"><label for="${id}-kind">${T('Тип запиту', 'Request type')}</label><select id="${id}-kind" name="kind">${requestKinds.map((k) => `<option value="${k.id}"${k.id === kind ? ' selected' : ''}>${L(k.name)}</option>`).join('')}</select></div>
+        <div class="field"><label for="${id}-company">${T('Назва компанії', 'Company name')} *</label><input id="${id}-company" name="company" required autocomplete="organization" maxlength="160"></div>
+        <div class="field"><label for="${id}-country">${T('Країна', 'Country')} *</label><input id="${id}-country" name="country" required autocomplete="country-name" maxlength="80" value="${intl ? '' : T('Україна', 'Ukraine')}"></div>
+        <div class="field"><label for="${id}-name">${T('Ім’я контактної особи', 'Contact person')} *</label><input id="${id}-name" name="name" required autocomplete="name" maxlength="120"></div>
+        <div class="field"><label for="${id}-phone">${T('Телефон / WhatsApp', 'Phone / WhatsApp')} *</label><input id="${id}-phone" name="phone" type="tel" required autocomplete="tel" maxlength="32" placeholder="+"></div>
+        <div class="field"><label for="${id}-email">${t.req.email} *</label><input id="${id}-email" name="email" type="email" required autocomplete="email" maxlength="160"></div>
+        <div class="field"><label for="${id}-product">${T('Вид продукції', 'Product')}</label><select id="${id}-product" name="product"><option value="">${T('Оберіть', 'Select')}</option>${intl ? exportOffers.map((o) => `<option>${L(o.product)}</option>`).join('') : ''}${products.map((p) => `<option>${L(p.name)}</option>`).join('')}${intl ? '' : exportOffers.map((o) => `<option>${L(o.product)}</option>`).join('')}<option>${T('Кілька позицій', 'Several items')}</option><option>${T('Інше', 'Other')}</option></select></div>
+        <div class="field"><label for="${id}-qty">${T('Необхідний обсяг', 'Volume required')}</label><div class="pair"><input id="${id}-qty" name="quantity" inputmode="decimal" maxlength="40" placeholder="${intl ? '25' : '200'}"><select name="unit" aria-label="${T('Одиниця виміру', 'Unit')}"><option value="l"${intl ? '' : ' selected'}>${T('літрів', 'litres')}</option><option value="t"${intl ? ' selected' : ''}>${T('тонн', 'tons')}</option></select></div></div>
+        <div class="field"><label for="${id}-pack">${T('Бажане фасування', 'Preferred packaging')}</label><input id="${id}-pack" name="packaging" maxlength="80" placeholder="${intl ? T('напр. наливом', 'e.g. in bulk') : T('напр. 5 л', 'e.g. 5 L')}"></div>
+        <div class="field full"><label for="${id}-dest">${T('Місце доставки', 'Delivery destination')}</label><input id="${id}-dest" name="destination" maxlength="200" placeholder="${T('місто, країна', 'city, country')}"></div>
+        <div class="field full"><label for="${id}-comment">${T('Додаткові побажання', 'Additional requests')}</label><textarea id="${id}-comment" name="comment" maxlength="2000"></textarea></div>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="check full"><input type="checkbox" name="agree" required> <span>${T('Погоджуюся з', 'I accept the')} <a href="${u('/privacy/')}" target="_blank" rel="noopener">${T('політикою конфіденційності', 'privacy policy')}</a></span></label>
+        <p class="alert full" data-b2b-err role="alert" hidden></p>
+        <p class="alert alert--ok full" data-b2b-ok role="status" hidden></p>
+        <div class="full"><button class="btn" type="submit">${T('Надіслати заявку', 'Send request')}</button></div>
+      </form>`;
+  const requestSection = (id, opt, title, lead) => `<section class="sec white" id="request">
+  <div class="wrap split split--top">
+    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Заявка', 'Request')}</p><h2 class="h2">${title}</h2><p class="lead">${lead}</p><p>${T('Або зв’яжіться з нами напряму:', 'Or contact us directly:')}<br><a href="tel:${site.phoneHref}">${site.phone}</a><br><a href="tel:${site.phone2Href}">${site.phone2}</a><br><a href="mailto:${site.email}">${site.email}</a></p></div>
+    <div class="b rv" style="--d:.1s">${b2bForm(id, opt)}</div>
+  </div>
+</section>`;
+
+  /* ───────── Оптові закупівлі ───────── */
   pages.push({
     key: 'wholesale', path: '/wholesale/', og: 'prod-warehouse',
-    title: T('Оптовим покупцям — олії VINOR для магазинів, мереж і HoReCa', 'Wholesale — VINOR oils for shops, chains and HoReCa'),
-    desc: T('Співпраця з VINOR для дистриб’юторів, торговельних мереж, магазинів і закладів харчування. Надішліть комерційний запит — підготуємо пропозицію.', 'Working with VINOR for distributors, retail chains, shops and food-service businesses. Send a commercial request and we will prepare an offer.'),
+    title: T('Оптові закупівлі олії VINOR — прайс, умови, Private Label', 'Wholesale VINOR oils — price list, terms, private label'),
+    desc: T('Оптові ціни на олії холодного віджиму VINOR від 20 літрів: соняшникова, лляна, гарбузова, кунжутна, чорного кмину. Індивідуальне фасування, виробництво під власною торговою маркою.', 'Wholesale prices for VINOR cold-pressed oils from 20 litres: sunflower, flaxseed, pumpkin seed, sesame, black cumin. Custom packaging and private label production.'),
     jsonld: [breadcrumbLd([[t.nav.wholesale]])],
-    body: `${banner('prod-warehouse', T('Склад VINOR', 'VINOR warehouse'), t.nav.wholesale, T('Постачаємо олії власного виробництва бізнесу. Умови погоджуємо індивідуально — під ваш обсяг, тару та логістику.', 'We supply oils of our own production to businesses. Terms are agreed individually — for your volume, packaging and logistics.'), [[t.nav.wholesale]], 'B2B')}
-<section class="sec">
+    body: `${banner('prod-warehouse', T('Склад VINOR', 'VINOR warehouse'), t.nav.wholesale, T('Олії холодного віджиму власного виробництва для бізнесу. Оптова ціна — від 20 літрів у замовленні, у будь-якому наборі видів і фасувань.', 'Cold-pressed oils of our own production for business. The wholesale price applies from 20 litres per order, in any mix of oils and sizes.'), [[t.nav.wholesale]], 'B2B')}
+<section class="sec--tight"><div class="wrap"><div class="btnrow">
+  <a class="btn btn--gold" href="#prices">${T('Переглянути оптові ціни', 'View wholesale prices')}</a>
+  <a class="btn" href="#request" data-kind="offer">${T('Отримати комерційну пропозицію', 'Get a commercial offer')}</a>
+  <a class="btn btn--ghost" href="#request" data-kind="partner">${T('Стати партнером', 'Become a partner')}</a>
+  <a class="btn btn--ghost" href="#request" data-kind="private-label">${T('Замовити під власним брендом', 'Order under your own brand')}</a>
+</div></div></section>
+<section class="sec" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head"><div><p class="eyebrow">${T('З ким працюємо', 'Who we work with')}</p><h2 class="h2">${T('Формат під ваш бізнес', 'A format for your business')}</h2></div></div>
     <div class="grid3">
       ${[
-        [T('Дистриб’ютори', 'Distributors'), T('Лінійка олій у споживчій тарі та великих об’ємах.', 'A range of oils in consumer packaging and large volumes.')],
-        [T('Торговельні мережі', 'Retail chains'), T('Продукція з маркуванням і штриховими кодами GS1 (у процесі присвоєння).', 'Labelled products with GS1 barcodes (assignment in progress).')],
-        [T('Магазини', 'Shops'), T('Пляшки 200 мл – 1 л і стіки для прикасової зони.', '200 ml – 1 L bottles and sachets for the checkout area.')],
-        [T('Заклади харчування', 'Food service'), T('Тара 5 і 10 л для кухні, порційні стіки для гостей.', '5 and 10 L containers for the kitchen, single-serve sachets for guests.')],
-        [T('Міжнародні партнери', 'International partners'), T('Розглядаємо запити з-за кордону — напишіть, що вас цікавить.', 'We consider enquiries from abroad — tell us what you are interested in.')],
-        [T('Інші оптові покупці', 'Other wholesale buyers'), T('Корпоративні подарунки, кейтеринг, власні проєкти — обговоримо.', 'Corporate gifts, catering, your own projects — let’s talk.')],
+        [T('Торговельні мережі та магазини', 'Retail chains and shops'), T('Олії у споживчій тарі з маркуванням для полиці.', 'Oils in consumer packaging, labelled for the shelf.')],
+        [T('Дистриб’ютори', 'Distributors'), T('Лінійка з п’яти нерафінованих олій у фасуванні від 0,2 до 5 л.', 'A range of five unrefined oils in sizes from 0.2 to 5 L.')],
+        [T('Ресторани та заклади харчування', 'Restaurants and food service'), T('Тара 1 і 5 л для кухні; порційні стіки — на замовлення.', '1 and 5 L containers for the kitchen; single-serve sachets to order.')],
+        [T('Виробничі підприємства', 'Manufacturers'), T('Олія як сировина; обсяг і тару погоджуємо індивідуально.', 'Oil as an ingredient; volume and packaging are agreed individually.')],
+        [T('Підприємці', 'Entrepreneurs'), T('Оптова ціна вже від 20 літрів — без довгих погоджень.', 'The wholesale price starts at just 20 litres — no lengthy approvals.')],
+        [T('Покупці великих партій', 'Large-volume buyers'), T('Ціну, доставку та умови оплати для великих партій узгоджуємо окремо.', 'Price, delivery and payment terms for large lots are agreed separately.')],
       ].map(([h, p], i) => `<div class="step rv" style="--d:${(i % 3) * 0.08}s"><h3>${h}</h3><p>${p}</p></div>`).join('')}
     </div>
   </div>
 </section>
-<section class="sec white" id="request">
+<section class="sec white" id="prices">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">${T('Оптовий прайс', 'Wholesale price list')}</p><h2 class="h2">${T('Ціни за фасуванням', 'Prices by size')}</h2></div><div class="btnrow">${pdfBtn(offerDocs.ukraine, T('Завантажити PDF', 'Download PDF (in Ukrainian)'))}<a class="btn" href="${u('/catalog/')}">${T('Замовити в каталозі', 'Order in the catalogue')}</a></div></div>
+    ${priceTable()}
+    <p class="note" style="margin-top:24px">${T('Оптова ціна застосовується в кошику автоматично, щойно сумарний об’єм замовлення сягає 20 літрів. Якщо об’єм стає меншим — ціни повертаються до роздрібних.', 'The wholesale price is applied in the cart automatically as soon as the total order volume reaches 20 litres. If the volume drops below that, prices return to retail.')}</p>
+  </div>
+</section>
+<section class="sec">
   <div class="wrap split split--top">
-    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Комерційний запит', 'Commercial request')}</p><h2 class="h2">${T('Розкажіть, що вам потрібно', 'Tell us what you need')}</h2><p class="lead">${T('Ціни, мінімальні обсяги та умови постачання менеджер повідомить у відповідь на запит.', 'A manager will reply with prices, minimum volumes and supply terms.')}</p><p>${site.phone}<br>${site.phone2}<br><a href="mailto:${site.email}">${site.email}</a></p></div>
-    <div class="b rv" style="--d:.1s">
-      <form class="form" id="ws-form" novalidate>
-        <div class="field"><label for="ws-company">${T('Назва компанії', 'Company name')} *</label><input id="ws-company" name="company" required autocomplete="organization" maxlength="160"></div>
-        <div class="field"><label for="ws-name">${T('Контактна особа', 'Contact person')} *</label><input id="ws-name" name="name" required autocomplete="name" maxlength="120"></div>
-        <div class="field"><label for="ws-phone">${t.req.phone} *</label><input id="ws-phone" name="phone" type="tel" required autocomplete="tel" maxlength="32"></div>
-        <div class="field"><label for="ws-email">${t.req.email} *</label><input id="ws-email" name="email" type="email" required autocomplete="email" maxlength="160"></div>
-        <div class="field"><label for="ws-country">${T('Країна', 'Country')}</label><input id="ws-country" name="country" autocomplete="country-name" maxlength="80" value="${T('Україна', '')}"></div>
-        <div class="field"><label for="ws-product">${T('Вид продукції', 'Product')}</label><select id="ws-product" name="product"><option value="">${T('Оберіть', 'Select')}</option>${products.map((p) => `<option>${L(p.name)}</option>`).join('')}<option>${T('Кілька позицій', 'Several items')}</option></select></div>
-        <div class="field"><label for="ws-volume">${T('Бажаний об’єм тари', 'Preferred container size')}</label><input id="ws-volume" name="volume" maxlength="80" placeholder="${T('напр. 5 л', 'e.g. 5 L')}"></div>
-        <div class="field"><label for="ws-qty">${T('Необхідна кількість', 'Quantity needed')}</label><input id="ws-qty" name="quantity" maxlength="80"></div>
-        <div class="field full"><label for="ws-comment">${T('Коментар', 'Comment')}</label><textarea id="ws-comment" name="comment" maxlength="2000"></textarea></div>
-        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <label class="check full"><input type="checkbox" name="agree" required> <span>${T('Погоджуюся з', 'I accept the')} <a href="${u('/privacy/')}" target="_blank" rel="noopener">${T('політикою конфіденційності', 'privacy policy')}</a></span></label>
-        <p class="alert full" id="ws-err" role="alert" hidden></p>
-        <p class="alert alert--ok full" id="ws-ok" role="status" hidden></p>
-        <div class="full"><button class="btn" type="submit">${T('Надіслати запит', 'Send request')}</button></div>
-      </form>
-    </div>
+    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Умови співпраці', 'Terms')}</p><h2 class="h2">${T('Як ми працюємо з оптом', 'How we work with wholesale')}</h2></div>
+    <div class="b rv"><dl class="spec">
+      ${[
+        [T('Мінімальний обсяг', 'Minimum volume'), T('Оптова ціна діє для замовлення від 20 літрів сумарно — будь-який набір видів олії та об’ємів.', 'The wholesale price applies to orders from 20 litres in total — any mix of oils and sizes.')],
+        [T('Упаковка', 'Packaging'), T('Пластикові пляшки. На замовлення розливаємо в іншу тару — індивідуальне фасування.', 'Plastic bottles. On request we bottle into other containers — custom packaging.')],
+        ['Private Label', T('Виготовляємо олію під вашою торговою маркою, з етикеткою замовника.', 'We produce oil under your trade mark, with your label.')],
+        [T('На замовлення', 'To order'), T('Виготовимо рафіновану олію, а також олію в порційних стіках. Ціну та строки узгоджуємо під обсяг.', 'We can produce refined oil and oil in single-serve sachets. Price and lead time are agreed for the volume.')],
+        [T('Доставка', 'Delivery'), T('У ціну не входить, за рахунок покупця. Для великих обсягів умови та вартість доставки узгоджуються індивідуально.', 'Not included in the price; paid by the buyer. For large volumes, delivery terms and cost are agreed individually.')],
+        [T('Великі партії', 'Large lots'), T('Обсяг партії та умови оплати узгоджуються індивідуально.', 'Lot size and payment terms are agreed individually.')],
+      ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+    </dl></div>
+  </div>
+</section>
+${requestSection('ws-form', { kind: 'wholesale' }, T('Розкажіть, що вам потрібно', 'Tell us what you need'), T('Менеджер підготує комерційну пропозицію під ваш обсяг, тару та логістику.', 'A manager will prepare a commercial offer for your volume, packaging and logistics.'))}`,
+  });
+
+  /* ───────── Експорт ───────── */
+  pages.push({
+    key: 'export', path: '/export/', og: 'prod-bigbags',
+    title: T('Експорт рослинних олій з України — VINOR', 'International Trade / Export — vegetable oils from Ukraine | VINOR'),
+    desc: T('VINOR — український виробник і постачальник рослинних олій для міжнародного ринку. Олія соняшникова нерафінована технічна наливом з доставкою до Румунії та Туреччини.', 'VINOR is a Ukrainian producer and supplier of vegetable oils for the international market. Unrefined technical sunflower oil in bulk, delivered to Romania and Türkiye.'),
+    jsonld: [breadcrumbLd([[t.nav.export]])],
+    body: `${banner('prod-bigbags', T('Виробнича площадка VINOR', 'VINOR production site'), T('Експорт', 'International Trade / Export'), T('VINOR — український виробник і постачальник рослинних олій для міжнародного ринку. Працюємо за контрактом, умови кожної поставки узгоджуємо індивідуально.', 'VINOR is a Ukrainian producer and supplier of vegetable oils for the international market. We work under contract and agree the terms of each shipment individually.'), [[t.nav.export]], T('Міжнародні поставки', 'From Odesa, Ukraine'))}
+<section class="sec--tight"><div class="wrap"><div class="btnrow">
+  <a class="btn btn--gold" href="#request" data-kind="export">${T('Запросити комерційну пропозицію', 'Request a Quotation')}</a>
+  ${pdfBtn(offerDocs.export, T('Завантажити комерційну пропозицію', 'Download Commercial Offer'), 'btn')}
+  <a class="btn btn--ghost" href="mailto:${site.email}?subject=${encodeURIComponent('Export enquiry — VINOR')}">${T('Написати в експортний відділ', 'Contact Export Department')}</a>
+  <a class="btn btn--ghost" href="#request" data-kind="partner">${T('Стати дистриб’ютором', 'Become a Distributor')}</a>
+</div></div></section>
+<section class="sec white" id="prices" style="padding-top:clamp(40px,6vw,72px)">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">${T('Поточна експортна пропозиція', 'Current export offer')}</p><h2 class="h2">${T('Олія соняшникова нерафінована технічна, наливом', 'Unrefined technical sunflower oil, in bulk')}</h2></div></div>
+    ${exportTable()}
+    <p class="note" style="margin-top:24px">${T('Це технічна олія для промислових покупців. Вона не продається через роздрібний каталог і кошик — поставка оформлюється за запитом комерційної пропозиції та контрактом.', 'This is technical oil for industrial buyers. It is not sold through the retail catalogue or cart — supply is arranged by quotation request and contract.')}</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap split split--top">
+    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Умови', 'Terms')}</p><h2 class="h2">${T('Умови експортних поставок', 'Export supply terms')}</h2><p class="meta">${T(`Комерційна пропозиція вих. № ${offerDocs.export.ref} від ${L(OFFER_DATE)}.`, `Commercial offer ref. ${offerDocs.export.ref} dated ${L(OFFER_DATE)}.`)}</p></div>
+    <div class="b rv"><dl class="spec">
+      ${[
+        [T('Товар', 'Product'), T('Олія соняшникова нерафінована технічна.', 'Unrefined technical sunflower oil.')],
+        [T('Відвантаження', 'Shipment'), T('Наливом.', 'In bulk.')],
+        [T('Ціни', 'Prices'), T('Орієнтовні. Остаточна вартість фіксується під час підписання контракту.', 'Indicative. The final price is fixed when the contract is signed.')],
+        [T('Доставка', 'Delivery'), T('Входить у ціну. Базис поставки та конкретний пункт призначення визначаються контрактом.', 'Included in the price. The delivery basis and the specific destination point are defined in the contract.')],
+        [T('Обсяг, строки, оплата', 'Volume, timing, payment'), T('Обсяг партії, строки поставки та умови оплати узгоджуються індивідуально.', 'Lot size, delivery time and payment terms are agreed individually.')],
+        [T('Як замовити', 'How to order'), T('Через запит комерційної пропозиції — формою нижче, телефоном або електронною поштою.', 'By requesting a quotation — using the form below, by phone or by e-mail.')],
+      ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+    </dl></div>
+  </div>
+</section>
+${requestSection('ex-form', { kind: 'export', intl: true }, T('Запит комерційної пропозиції', 'Request a quotation'), T('Вкажіть товар, обсяг і пункт призначення — підготуємо пропозицію під вашу поставку.', 'Tell us the product, volume and destination — we will prepare an offer for your shipment.'))}`,
+  });
+
+  /* ───────── Комерційні пропозиції ───────── */
+  pages.push({
+    key: 'offers', path: '/offers/', og: 'prod-hall',
+    title: T('Комерційні пропозиції VINOR — ціни на олії по Україні, опт, експорт', 'VINOR commercial offers — oil prices in Ukraine, wholesale, export'),
+    desc: T('Актуальні комерційні пропозиції ТОВ «ВІНОР»: поставка рослинних олій по Україні, оптові закупівлі від 20 літрів, експортні поставки олії наливом. Ціни в таблицях і PDF.', 'Current commercial offers from VINOR LLC: vegetable oil supply within Ukraine, wholesale purchases from 20 litres, export supply of oil in bulk. Prices in tables and PDF.'),
+    jsonld: [breadcrumbLd([[t.nav.offers]])],
+    body: `${head(t.nav.offers, T(`Актуальні пропозиції ТОВ «ВІНОР» станом на ${L(OFFER_DATE)}. Ціни на сайті та в PDF збігаються.`, `Current offers from VINOR LLC as of ${L(OFFER_DATE)}. Prices on the website and in the PDFs are the same.`), [[t.nav.offers]], T('Для бізнесу', 'For business'))}
+<section class="sec--tight white" id="ukraine">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">${T(`Вих. № ${offerDocs.ukraine.ref} від ${L(OFFER_DATE)}`, `Ref. ${offerDocs.ukraine.ref} dated ${L(OFFER_DATE)}`)}</p><h2 class="h2">${T('Поставка рослинних олій по Україні', 'Vegetable oil supply within Ukraine')}</h2><p class="lead">${T('Нерафіновані олії холодного віджиму ТМ «ВІНОР» власного виробництва: соняшникова, лляна, гарбузова, кунжутна та олія чорного кмину.', 'VINOR unrefined cold-pressed oils of our own production: sunflower, flaxseed, pumpkin seed, sesame and black cumin.')}</p></div><div class="btnrow">${pdfBtn(offerDocs.ukraine, T('Завантажити PDF', 'Download PDF (in Ukrainian)'))}</div></div>
+    ${priceTable()}
+  </div>
+</section>
+<section class="sec--tight" id="wholesale">
+  <div class="wrap split split--top">
+    <div class="a stack rv" style="--gap:18px"><p class="eyebrow">${T('Від 20 літрів', 'From 20 litres')}</p><h2 class="h2">${T('Оптові закупівлі', 'Wholesale purchases')}</h2></div>
+    <div class="b stack rv" style="--gap:18px"><p class="lead">${T('Оптові ціни — у колонці «опт» таблиці вище. Вони діють для замовлення від 20 літрів сумарно та вмикаються в кошику автоматично.', 'Wholesale prices are in the “wholesale” column of the table above. They apply to orders from 20 litres in total and switch on in the cart automatically.')}</p><p>${T('Індивідуальне фасування, виробництво під торговою маркою замовника, рафінована олія та порційні стіки — на замовлення.', 'Custom packaging, private label production, refined oil and single-serve sachets are available to order.')}</p><div class="btnrow"><a class="btn" href="${u('/wholesale/')}">${T('Умови оптових закупівель', 'Wholesale terms')}</a><a class="btn btn--ghost" href="${u('/wholesale/')}#request">${T('Отримати комерційну пропозицію', 'Get a commercial offer')}</a></div></div>
+  </div>
+</section>
+<section class="sec--tight white" id="export">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">${T(`Вих. № ${offerDocs.export.ref} від ${L(OFFER_DATE)}`, `Ref. ${offerDocs.export.ref} dated ${L(OFFER_DATE)}`)}</p><h2 class="h2">${T('Експортні поставки олії наливом', 'Export supply of oil in bulk')}</h2><p class="lead">${T('Олія соняшникова нерафінована технічна наливом з доставкою до Румунії та Туреччини.', 'Unrefined technical sunflower oil in bulk, delivered to Romania and Türkiye.')}</p></div><div class="btnrow">${pdfBtn(offerDocs.export, T('Завантажити PDF', 'Download PDF (in Ukrainian)'))}<a class="btn" href="${u('/export/')}">${T('Розділ «Експорт»', 'Export section')}</a></div></div>
+    ${exportTable()}
   </div>
 </section>`,
   });
@@ -540,6 +670,8 @@ ${site.showInstagram ? `<div><p class="eyebrow">Instagram</p><p class="h3" style
   <h2>${T('Отримання', 'Collection')}</h2>
   <ul><li>${T('Перевірте цілісність пакування й тари у присутності працівника перевізника.', 'Check that the packaging and containers are intact in the presence of the carrier’s staff.')}</li><li>${T('Якщо товар пошкоджено — складіть акт і одразу зв’яжіться з нами.', 'If the goods are damaged, draw up a report and contact us at once.')}</li></ul>
   <p>${T('Питання щодо повернення описано на сторінці', 'Returns are covered on the page')} <a href="${u('/returns/')}">${t.nav.returns}</a>.</p>
+  <h2>${t.nav.payment}</h2>
+  <p>${T('Способи оплати замовлення описано на сторінці', 'Payment methods are described on the page')} <a href="${u('/payment/')}">${t.nav.payment}</a>.</p>
 </div></section>`,
   });
 
@@ -588,7 +720,8 @@ ${site.showInstagram ? `<div><p class="eyebrow">Instagram</p><p class="h3" style
   <div id="cart-lines" aria-live="polite"></div>
   <aside class="sum" id="cart-sum" hidden>
     <div class="sum__h"><h2>${T('Разом', 'Summary')}</h2>${cur()}</div>
-    <dl><div><dt>${t.js.items}</dt><dd data-sum-items></dd></div><div><dt>${t.js.delivery}</dt><dd>${t.js.deliveryVal}</dd></div><div class="total"><dt>${t.js.total}</dt><dd data-sum-total></dd></div></dl>
+    <div data-ws></div>
+    <dl><div><dt>${t.js.items}</dt><dd data-sum-items></dd></div><div data-sum-save-row hidden><dt>${t.js.ws.saveRow}</dt><dd data-sum-save></dd></div><div><dt>${t.js.delivery}</dt><dd>${t.js.deliveryVal}</dd></div><div class="total"><dt>${t.js.total}</dt><dd data-sum-total></dd></div></dl>
     <small data-sum-cur></small>
     <small>${T('Доставка оплачується окремо перевізнику під час отримання.', 'Delivery is paid separately to the carrier on collection.')}</small>
     <a class="btn btn--gold" href="${u('/checkout/')}" data-to-checkout>${T('Оформити замовлення', 'Checkout')}</a>
@@ -645,7 +778,8 @@ ${site.showInstagram ? `<div><p class="eyebrow">Instagram</p><p class="h3" style
   <aside class="sum" id="co-sum">
     <div class="sum__h"><h2>${T('Ваше замовлення', 'Your order')}</h2>${cur()}</div>
     <ul class="mini" id="co-items"></ul>
-    <dl><div><dt>${t.js.items}</dt><dd data-sum-items></dd></div><div><dt>${t.js.delivery}</dt><dd>${t.js.deliveryVal}</dd></div><div><dt>${t.js.st.method}</dt><dd data-sum-method></dd></div><div class="total"><dt>${t.js.totalUah}</dt><dd data-sum-total-uah></dd></div></dl>
+    <div data-ws></div>
+    <dl><div><dt>${t.js.items}</dt><dd data-sum-items></dd></div><div data-sum-save-row hidden><dt>${t.js.ws.saveRow}</dt><dd data-sum-save></dd></div><div><dt>${t.js.delivery}</dt><dd>${t.js.deliveryVal}</dd></div><div><dt>${t.js.st.method}</dt><dd data-sum-method></dd></div><div class="total"><dt>${t.js.totalUah}</dt><dd data-sum-total-uah></dd></div></dl>
     <small data-sum-cur></small>
     <small>${T('Оплата здійснюється в гривні (UAH). Якщо ваша картка в іншій валюті, сума списання залежить від курсу вашого банку.', 'Payment is made in UAH. If your card is in another currency, the amount charged depends on your bank’s rate.')}</small>
     <dl class="mini" id="co-recipient" hidden></dl>

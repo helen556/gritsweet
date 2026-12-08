@@ -53,6 +53,7 @@
   function paintPrices(root) {
     $$('[data-uah]', root).forEach(function (el) {
       var n = parseFloat(el.dataset.uah), c = conv(n);
+      if (el.hasAttribute('data-plain')) { el.textContent = c || uah(n); return; }
       el.innerHTML = c ? esc(c) + '<small>' + esc(uah(n)) + '</small>' : esc(uah(n));
     });
     $$('[data-sum-cur]', root).forEach(function (el) { el.textContent = cur !== 'UAH' && rates && rates[cur] ? T.cur.note.replace('{d}', rates.date) : ''; });
@@ -76,10 +77,27 @@
   Object.keys(cart).forEach(function (id) { if (!VN.variants[id] || !(cart[id] > 0)) delete cart[id]; });
   function saveCart() { store.set('vinor-cart', cart); paintCount(); refreshViews(); }
   function count() { return Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0); }
+  // Оптові ціни: від VN.wsMl (20 л) сумарно — та сама формула, що й на сервері (src/catalog.mjs → priceCart).
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function cartMl() { return Object.keys(cart).reduce(function (a, id) { var v = VN.variants[id]; return a + (v.ok ? v.vol * cart[id] : 0); }, 0); }
+  function isWs() { return cartMl() >= VN.wsMl; }
   function lines() {
-    return Object.keys(cart).map(function (id) { var v = VN.variants[id]; return { id: id, v: v, qty: cart[id], ok: v.ok, sum: v.ok ? v.p * cart[id] : 0 }; });
+    var ws = isWs();
+    return Object.keys(cart).map(function (id) {
+      var v = VN.variants[id], q = cart[id], unit = ws && typeof v.w === 'number' ? v.w : v.p;
+      return { id: id, v: v, qty: q, ok: v.ok, unit: unit, wsOn: v.ok && unit !== v.p, sum: v.ok ? r2(unit * q) : 0, retail: v.ok ? r2(v.p * q) : 0 };
+    });
   }
-  function total() { return lines().reduce(function (a, l) { return a + l.sum; }, 0); }
+  function total() { return r2(lines().reduce(function (a, l) { return a + l.sum; }, 0)); }
+  function retailTotal() { return r2(lines().reduce(function (a, l) { return a + l.retail; }, 0)); }
+  function litres(ml) { return num(Math.round(ml / 10) / 100, ml % 1000 === 0 ? 0 : ml % 100 === 0 ? 1 : 2); }
+  function wsMarkup() {
+    var ml = cartMl(); if (!ml) return '';
+    var on = ml >= VN.wsMl, pct = Math.min(100, Math.round(ml / VN.wsMl * 100)), save = r2(retailTotal() - total());
+    return '<div class="wsbar' + (on ? ' is-on' : '') + '"><p>' + esc(on ? T.ws.on : T.ws.more.replace('{n}', litres(VN.wsMl - ml))) + '</p>' +
+      '<div class="wsbar__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+      '<small>' + esc(T.ws.vol.replace('{n}', litres(ml))) + (on && save > 0 ? ' · ' + esc(T.ws.save) + ' <b data-uah="' + save + '" data-plain></b>' : '') + '</small></div>';
+  }
   function paintCount() {
     var n = count();
     $$('[data-cart-count]').forEach(function (el) { el.textContent = n; el.hidden = !n; el.classList.remove('bump'); void el.offsetWidth; if (n) el.classList.add('bump'); });
@@ -98,7 +116,8 @@
   function add(id, qty, btn) {
     var v = VN.variants[id]; if (!v || !v.ok) return;
     cart[id] = Math.min(999, (cart[id] || 0) + (qty || 1)); if (btn) fly(btn);
-    saveCart(); toast(T.added + ': ' + v.n + ', ' + v.l, true);
+    var was = isWs() && Object.keys(cart).length > 0 && cartMl() - v.vol * (qty || 1) >= VN.wsMl;
+    saveCart(); toast(!was && isWs() ? T.ws.on : T.added + ': ' + v.n + ', ' + v.l, true);
     track('add_to_cart', { item_id: v.sku, item_name: v.n, item_variant: v.l, quantity: qty || 1, value: v.p * (qty || 1), currency: 'UAH' });
   }
   document.addEventListener('click', function (e) {
@@ -109,7 +128,7 @@
   });
 
   /* ── Вибір об'єму в картках і на товарній сторінці ── */
-  function priceMarkup(v) { return typeof v.p === 'number' ? '<span class="price" data-uah="' + v.p + '"></span>' : '<span class="price price--ask">' + esc(T.askPrice) + '</span>'; }
+  function priceMarkup(v) { return typeof v.p === 'number' ? '<span class="price" data-uah="' + v.p + '"></span>' + (typeof v.w === 'number' ? '<small class="wsnote">' + esc(T.ws.from) + ' <b data-uah="' + v.w + '" data-plain></b></small>' : '') : '<a class="price price--ask" href="' + VN.base + '/wholesale/?item=' + encodeURIComponent(v.n + ', ' + v.l) + '#request">' + esc(T.askBtn) + '</a>'; }
   function stockMarkup(v) { return typeof v.p !== 'number' ? '' : v.av ? '<span class="stock">' + esc(T.inStock) + '</span>' : '<span class="stock stock--no">' + esc(T.outStock) + '</span>'; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.vol[data-v]'); if (!b) return;
@@ -166,13 +185,15 @@
     if (!ls.length) { box.innerHTML = '<p class="lead">' + esc(T.empty) + '</p><p style="margin-top:24px"><a class="btn" href="' + VN.base + '/catalog/">' + esc(T.emptyCta) + '</a></p>'; sum.hidden = true; return; }
     box.innerHTML = ls.map(function (l) {
       var v = l.v;
-      return '<div class="line"><a class="line__img" href="' + v.url + '"><img src="' + v.img + '" alt="" loading="lazy"></a><div><h3><a href="' + v.url + '">' + esc(v.n) + '</a></h3><p class="meta">' + esc(v.l) + ' · ' + (v.ok ? '<span data-uah="' + v.p + '"></span> ' + esc(T.each) : esc(T.askPrice)) + '</p>' +
+      return '<div class="line"><a class="line__img" href="' + v.url + '"><img src="' + v.img + '" alt="" loading="lazy"></a><div><h3><a href="' + v.url + '">' + esc(v.n) + '</a></h3><p class="meta">' + esc(v.l) + ' · ' + (v.ok ? (l.wsOn ? '<s data-uah="' + v.p + '" data-plain></s> ' : '') + '<span data-uah="' + l.unit + '" data-plain></span> ' + esc(T.each) + (l.wsOn ? ' · <b class="wstag">' + esc(T.ws.tag) + '</b>' : '') : esc(T.askPrice)) + '</p>' +
         (v.ok ? '' : '<p class="meta" style="color:var(--err)">' + esc(T.unavailable) + '</p>') +
         '<div class="line__ctl"><div class="qty"><button type="button" data-dec="' + l.id + '" aria-label="' + esc(T.less) + '">−</button><input type="number" min="1" max="999" value="' + l.qty + '" data-set="' + l.id + '" aria-label="' + esc(v.n) + '"><button type="button" data-inc="' + l.id + '" aria-label="' + esc(T.more) + '">+</button></div><button type="button" class="rm" data-del="' + l.id + '">' + esc(T.remove) + '</button></div></div>' +
         '<div class="line__sum">' + (v.ok ? '<span data-uah="' + l.sum + '"></span>' : '—') + '</div></div>';
     }).join('');
     sum.hidden = false;
-    $('[data-sum-items]', sum).innerHTML = '<span data-uah="' + total() + '"></span>';
+    $('[data-sum-items]', sum).innerHTML = '<span data-uah="' + retailTotal() + '"></span>';
+    var sv = r2(retailTotal() - total()), dr = $('[data-sum-save-row]', sum); dr.hidden = !(sv > 0); $('[data-sum-save]', sum).innerHTML = '−<span data-uah="' + sv + '" data-plain></span>';
+    $('[data-ws]', sum).innerHTML = wsMarkup();
     $('[data-sum-total]', sum).innerHTML = '<span data-uah="' + total() + '"></span>';
     var go = $('[data-to-checkout]', sum); go.setAttribute('aria-disabled', String(total() <= 0));
     paintPrices(document);
@@ -196,7 +217,9 @@
     var ls = lines().filter(function (l) { return l.ok; });
     box.innerHTML = ls.length ? ls.map(function (l) { return '<li><span>' + esc(l.v.n) + ', ' + esc(l.v.l) + ' × ' + l.qty + '</span><span data-uah="' + l.sum + '"></span></li>'; }).join('') : '<li><span>' + esc(T.empty) + '</span></li>';
     var s = $('#co-sum');
-    $('[data-sum-items]', s).innerHTML = '<span data-uah="' + total() + '"></span>';
+    $('[data-sum-items]', s).innerHTML = '<span data-uah="' + retailTotal() + '"></span>';
+    var sv = r2(retailTotal() - total()), dr = $('[data-sum-save-row]', s); dr.hidden = !(sv > 0); $('[data-sum-save]', s).innerHTML = '−<span data-uah="' + sv + '" data-plain></span>';
+    $('[data-ws]', s).innerHTML = wsMarkup();
     $('[data-sum-total-uah]', s).textContent = uah(total());
     var pm = ($('input[name="payment"]:checked') || {}).value || 'invoice';
     $('[data-sum-method]', s).textContent = methodName(pm);
@@ -315,27 +338,41 @@
     if (!n || !k) show('?', T.st.notfound, ''); else load();
   })();
 
-  /* ── Оптовий запит ── */
-  (function () {
-    var form = $('#ws-form'); if (!form) return;
-    var err = $('#ws-err'), ok = $('#ws-ok');
+  /* ── Заявки корпоративних і міжнародних клієнтів (опт, партнерство, Private Label, експорт) ── */
+  $$('form[data-b2b]').forEach(function (form) {
+    var err = $('[data-b2b-err]', form), ok = $('[data-b2b-ok]', form), opened = Date.now(), f = form.elements;
+    // «Уточнити ціну» з картки товару: /wholesale/?item=<товар>#request підставляє позицію в побажання.
+    var item = new URLSearchParams(location.search).get('item');
+    if (item && !f.comment.value) { f.comment.value = (uk ? 'Прошу повідомити ціну: ' : 'Please quote: ') + item.slice(0, 160); f.kind.value = 'offer'; }
     form.addEventListener('submit', function (e) {
       e.preventDefault(); err.hidden = true; ok.hidden = true;
-      var f = form.elements, bad = null;
-      ['company', 'name', 'phone', 'email'].forEach(function (k) { var el = f[k]; el.removeAttribute('aria-invalid'); if (!el.value.trim()) { el.setAttribute('aria-invalid', 'true'); bad = bad || [el, T.err.required]; } });
-      if (!bad && f.phone.value.replace(/\D/g, '').length < 10) { f.phone.setAttribute('aria-invalid', 'true'); bad = [f.phone, T.err.phone]; }
+      var bad = null;
+      ['company', 'country', 'name', 'phone', 'email'].forEach(function (k) { var el = f[k]; el.removeAttribute('aria-invalid'); if (!el.value.trim()) { el.setAttribute('aria-invalid', 'true'); bad = bad || [el, T.err.required]; } });
+      if (!bad && f.phone.value.replace(/\D/g, '').length < 9) { f.phone.setAttribute('aria-invalid', 'true'); bad = [f.phone, T.err.phone]; }
       if (!bad && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { f.email.setAttribute('aria-invalid', 'true'); bad = [f.email, T.err.email]; }
-      if (!bad && !f.agree.checked) bad = [f.agree, T.err.agree];
+      if (!bad && !f.agree.checked) bad = [f.agree, T.err.agreeB2b];
       if (bad) { err.textContent = bad[1]; err.hidden = false; bad[0].focus(); return; }
       var btn = $('button[type="submit"]', form), label = btn.textContent; btn.disabled = true; btn.textContent = T.sending;
-      var body = { lang: VN.lang, website: f.website.value }; ['company', 'name', 'phone', 'email', 'country', 'product', 'volume', 'quantity', 'comment'].forEach(function (k) { body[k] = f[k].value; });
+      var body = { lang: VN.lang, website: f.website.value, elapsed: Math.round((Date.now() - opened) / 1000) };
+      ['kind', 'company', 'country', 'name', 'phone', 'email', 'product', 'quantity', 'unit', 'packaging', 'destination', 'comment'].forEach(function (k) { body[k] = f[k].value; });
       post('wholesale', body).then(function (j) {
         btn.disabled = false; btn.textContent = label;
-        if (j.ok) { form.reset(); ok.textContent = T.sent; ok.hidden = false; track('generate_lead', { form: 'wholesale' }); }
-        else { err.textContent = j.code === 'storage' ? T.err.storage + ' ' + VN.phone + ' · ' + VN.email : T.err.server; err.hidden = false; }
+        if (j.ok) { form.reset(); opened = Date.now(); ok.textContent = T.sent; ok.hidden = false; ok.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); track('generate_lead', { form: body.kind }); }
+        else {
+          if (j.code === 'validation' && j.field && f[j.field]) { f[j.field].setAttribute('aria-invalid', 'true'); f[j.field].focus(); }
+          err.textContent = j.code === 'validation' ? (j.field === 'phone' ? T.err.phone : j.field === 'email' ? T.err.email : T.err.required) : j.code === 'rate' ? T.err.rate : j.code === 'storage' ? T.err.storage + ' ' + VN.phone + ' · ' + VN.email : T.err.b2b + ' ' + VN.phone + ' · ' + VN.email;
+          err.hidden = false;
+        }
       }).catch(function () { btn.disabled = false; btn.textContent = label; err.textContent = T.err.net; err.hidden = false; });
     });
-  })();
+  });
+  // Кнопки «Стати партнером», «Замовити під власним брендом» тощо підставляють тип запиту у форму.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-kind]'); if (!a) return;
+    var sel = $('form[data-b2b] [name="kind"]'); if (sel) sel.value = a.dataset.kind;
+    track('select_content', { content_type: 'b2b_request', item_id: a.dataset.kind });
+  });
+  document.addEventListener('click', function (e) { var a = e.target.closest('a[data-doc]'); if (a) track('file_download', { file_name: a.getAttribute('href'), doc: a.dataset.doc }); });
 
   function refreshViews() { renderCart(); renderCheckout(); }
 
@@ -360,20 +397,41 @@
   if (hdr.classList.contains('hdr--over')) { var onS = function () { hdr.classList.toggle('is-stuck', window.scrollY > 40); }; window.addEventListener('scroll', onS, { passive: true }); onS(); }
   // Мова: зберігаємо кошик (спільний localStorage) і чернетку форми (sessionStorage) — перемикання нічого не скидає.
 
-  /* ── Головна заставка ── */
+  /* ── Головна заставка ──
+     Відео замовника відтворюється повністю, без обрізання й зациклення. Якщо браузер блокує автозапуск
+     (на iPhone — режим енергозбереження, «Економія даних»), показуємо фінальний кадр із текстом і кнопку
+     запуску: відео стартує з першого дотику. */
   (function () {
     var hero = $('#hero'); if (!hero) return;
-    var v = $('.hero__d', hero);
-    var finalAt = parseFloat(hero.dataset.finalAt) || 9, done = false;
+    var v = $('.hero__d', hero), stage = v.parentNode;
+    var finalAt = parseFloat(hero.dataset.finalAt) || 9, done = false, started = false, replaced = false;
     function finish() { if (done) return; done = true; hero.classList.add('is-final'); }
-    function still() { var im = new Image(); im.alt = ''; im.src = v.dataset.final; im.className = v.className; v.replaceWith(im); finish(); }
-    if (reduce || (navigator.connection && navigator.connection.saveData)) return still();
-    $$('source', v).forEach(function (s) { s.src = s.dataset.src; });
+    function still() { if (replaced) return; replaced = true; var im = new Image(); im.alt = ''; im.src = v.dataset.final; im.className = v.className; v.replaceWith(im); unblock(); finish(); }
+    var playBtn = null;
+    var cover = null;
+    function unblock() { if (cover) { cover.remove(); cover = null; } if (playBtn) { playBtn.remove(); playBtn = null; } document.removeEventListener('touchstart', kick, true); document.removeEventListener('click', kick, true); }
+    function kick() { if (started || replaced) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    function blocked() {
+      // Автозапуск заборонено: резервне статичне зображення (фінальний кадр) + запуск за дотиком.
+      if (started || replaced || playBtn) return;
+      v.poster = v.dataset.final; finish();
+      cover = new Image(); cover.alt = ''; cover.src = v.dataset.final; cover.className = 'hero__cover'; stage.insertBefore(cover, v.nextSibling);
+      playBtn = document.createElement('button'); playBtn.type = 'button'; playBtn.className = 'hero__play'; playBtn.setAttribute('aria-label', T.playVideo);
+      playBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+      playBtn.addEventListener('click', function (e) { e.stopPropagation(); kick(); });
+      stage.appendChild(playBtn);
+      document.addEventListener('touchstart', kick, true); document.addEventListener('click', kick, true);
+    }
+    if (reduce) return still();
+    v.addEventListener('playing', function () { if (v.paused) return; started = true; unblock(); });
     v.addEventListener('timeupdate', function () { if (v.currentTime >= finalAt) finish(); });
     v.addEventListener('ended', finish);
-    v.addEventListener('error', still, true);
-    v.load();
-    var p = v.play(); if (p && p.catch) p.catch(still);
+    // Помилка окремого <source> (напр. браузер не знає WebM) — не привід прибирати відео: браузер перейде до наступного джерела.
+    v.addEventListener('error', function () { if (v.error) still(); });
+    var srcs = $$('source', v); if (srcs.length) srcs[srcs.length - 1].addEventListener('error', function () { if (!started) still(); });
+    function tryPlay() { var p = v.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') blocked(); }); }
+    if (v.paused) tryPlay();
+    setTimeout(function () { if (!started && !replaced && v.paused) blocked(); }, 2500);
     setTimeout(finish, 12000); // кнопки з'являться навіть за повільного інтернету
   })();
 
