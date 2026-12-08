@@ -1,6 +1,6 @@
 // Статус замовлення для сторінок результату. Portmone: статус звіряється запитом на сервері.
 // UPC: статус змінює лише підписане сповіщення шлюзу (api/upc-notify), тут він тільки читається.
-import { send, rpc, clean, publicOrder, providerOf, portmoneReady, portmoneStatus, notifyManager } from './_lib.js';
+import { send, rpc, clean, publicOrder, providerOf, portmoneReady, portmoneStatus, notifyManager, sendOrderMail } from './_lib.js';
 export async function refreshPayment(order, hint) {
   if (order.payment_method !== 'card' || order.payment_status === 'paid' || providerOf(order) !== 'portmone' || !portmoneReady()) return order;
   const st = await portmoneStatus(order);
@@ -9,7 +9,7 @@ export async function refreshPayment(order, hint) {
   if (next === 'pending' && order.payment_status === 'cancelled') next = 'cancelled';
   if (next === order.payment_status) return order;
   const upd = await rpc('vinor_set_payment', { p_number: order.number, p_status: next, p_data: st.data });
-  if (upd?.became_paid) await notifyManager(`✅ Оплачено замовлення ${order.number}: ${order.total} грн (Portmone)`);
+  if (upd?.became_paid) await Promise.all([notifyManager(`✅ Оплачено замовлення ${order.number}: ${order.total} грн (Portmone)`), sendOrderMail(upd.order || order)]);
   return upd?.order || order;
 }
 export default async function handler(req, res) {

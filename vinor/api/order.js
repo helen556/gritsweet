@@ -1,5 +1,5 @@
 // Створення замовлення. Ціни, наявність і сума перевіряються на сервері; замовлення зберігається в базі.
-import { send, readBody, clean, rpc, priceItems, token, ipHash, origin, cardProviders, PROVIDER_NAME, payForm, notifyManager, mailCustomer } from './_lib.js';
+import { send, readBody, clean, rpc, priceItems, token, ipHash, origin, cardProviders, PROVIDER_NAME, payForm, notifyManager, sendOrderMail } from './_lib.js';
 
 const DELIVERY = { np_branch: 'Нова пошта — відділення', np_locker: 'Нова пошта — поштомат', np_courier: 'Нова пошта — кур’єр', other: 'Інший спосіб (погодити)' };
 
@@ -34,7 +34,8 @@ export default async function handler(req, res) {
     const lines = priced.items.map((i) => `• ${i.name} × ${i.qty} = ${i.sum} грн`).join('\n') + (priced.wholesale ? `\nОптові ціни (від 20 л): так · обсяг ${priced.liters} л · економія ${priced.saving} грн` : `\nОбсяг: ${priced.liters} л · роздрібні ціни`);
     await Promise.all([
       notifyManager(`🛒 Нове замовлення ${order.number}\n${customer.firstName} ${customer.lastName}${customer.company ? ` (${customer.company}, ${customer.companyCode})` : ''}\n${customer.phone} · ${customer.email}\n${DELIVERY[delivery.method]}: ${delivery.city}, ${delivery.point}\nОплата: ${payment === 'card' ? `карткою онлайн через ${PROVIDER_NAME[provider]} (очікує оплати)` : 'за рахунком'}\n${lines}\nРазом: ${priced.total} грн${b.comment ? `\nКоментар: ${clean(b.comment, 500)}` : ''}`),
-      mailCustomer(customer.email, lang === 'uk' ? `Замовлення ${order.number} — VINOR` : `Order ${order.number} — VINOR`, (lang === 'uk' ? `Дякуємо! Ми отримали ваше замовлення ${order.number}.\n\n${lines}\nДо сплати: ${priced.total} грн\nДоставка оплачується окремо перевізнику.\n\nVINOR · vinortrade.com` : `Thank you! We have received your order ${order.number}.\n\n${lines}\nTotal due: UAH ${priced.total}\nDelivery is paid separately to the carrier.\n\nVINOR · vinortrade.com`)),
+      // Оплата за рахунком: підтвердження замовлення одразу. Оплата карткою: лист із товарним чеком іде після підтвердження платежу.
+      payment === 'card' ? null : sendOrderMail(order),
     ]);
     const out = { ok: true, number: order.number, token: order.token, total: priced.total };
     if (payment === 'card') out.pay = payForm(order, lang, origin(req));

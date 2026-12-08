@@ -1,6 +1,9 @@
 // Спільна серверна логіка VINOR (Vercel Functions). Секрети — лише зі змінних середовища.
 import crypto from 'node:crypto';
 import { variantIndex, isPurchasable, priceCart } from '../src/catalog.mjs';
+import { sendMail } from './_mail.js';
+import { sendOrderMail } from './_receipt.js';
+export { sendOrderMail };
 
 export const env = process.env;
 export const INDEX = variantIndex();
@@ -223,7 +226,9 @@ export async function upcApply(b) {
   const upd = await rpc('vinor_set_payment', { p_number: order.number, p_status: 'paid', p_data: data });
   const now = upd?.order || order;
   if (upd?.became_paid) {
-    await notifyManager(`✅ Оплачено замовлення ${order.number}: ${order.total} грн (OTP Bank / UPC${upcMode() === 'test' ? ', ТЕСТ' : ''})\nXID ${xid} · код ${data.approvalCode}`);
+    // Сповіщення менеджеру та лист покупцеві з товарним чеком — рівно один раз, у момент, коли замовлення стало оплаченим.
+    const mailed = await Promise.all([Promise.resolve(), sendOrderMail(now)]).then((r) => r[1]);
+    await notifyManager(`✅ Оплачено замовлення ${order.number}: ${order.total} грн (OTP Bank / UPC${upcMode() === 'test' ? ', ТЕСТ' : ''})\nXID ${xid} · код ${data.approvalCode}${mailed ? '\nЧек надіслано покупцеві на e-mail' : ''}`);
     return { action: 'approve', reason: 'ok', order: now };
   }
   // Замовлення вже оплачене: те саме сповіщення повторно — підтверджуємо; інша транзакція — скасовуємо, щоб не списати двічі.
@@ -247,22 +252,9 @@ export async function notifyManager(text) {
     return true;
   } catch { return false; }
 }
-// Лист менеджеру на корпоративну пошту (заявки з форм). Потребує RESEND_API_KEY і MAIL_FROM; адресат — MAIL_TO або vinor.trade@gmail.com.
-export const mailReady = () => !!(env.RESEND_API_KEY && env.MAIL_FROM);
-export async function mailManager(subject, text, replyTo) {
-  if (!mailReady()) return false;
-  try {
-    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` }, body: JSON.stringify({ from: env.MAIL_FROM, to: env.MAIL_TO || 'vinor.trade@gmail.com', subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }) });
-    return r.ok;
-  } catch { return false; }
-}
-export async function mailCustomer(to, subject, text) {
-  if (!env.RESEND_API_KEY || !env.MAIL_FROM) return false;
-  try {
-    await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` }, body: JSON.stringify({ from: env.MAIL_FROM, to, subject, text }) });
-    return true;
-  } catch { return false; }
-}
+// Листи: менеджеру — заявки з форм; покупцеві — підтвердження з товарним чеком (api/_receipt.js). Транспорт — api/_mail.js.
+export { mailReady } from './_mail.js';
+export const mailManager = (subject, text, replyTo) => sendMail({ to: env.MAIL_TO || env.SMTP_USER || 'vinor.trade@gmail.com', subject, text, replyTo });
 export const token = () => crypto.randomBytes(18).toString('hex');
 export function publicOrder(o) {
   return { number: o.number, items: o.items.map((i) => ({ name: i.name, qty: i.qty, sum: Number(i.sum) })), total: Number(o.total), payment: o.payment_method, paymentStatus: o.payment_status, canPay: o.payment_method === 'card' && o.payment_status !== 'paid' && cardProviders().includes(providerOf(o)) };
