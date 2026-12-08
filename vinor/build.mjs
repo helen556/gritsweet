@@ -25,7 +25,8 @@ function ctxFor(lang) {
     return `<img src="/img/${name}-sm.webp" srcset="/img/${name}-sm.webp 640w, /img/${name}.webp ${d[0]}w" sizes="${sizes}" width="${d[0]}" height="${d[1]}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
   };
   const pimg = (name) => (name === 'sticks' ? `sticks-${lang}` : name);
-  const money = (n) => (lang === 'uk' ? `${n.toLocaleString('uk-UA')} грн` : `UAH ${n.toLocaleString('en-US')}`);
+  const moneyNum = (n, loc) => n.toLocaleString(loc, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+  const money = (n) => (lang === 'uk' ? `${moneyNum(n, 'uk-UA')} грн` : `UAH ${moneyNum(n, 'en-US')}`);
   const CUR = [['UAH', '₴', lang === 'uk' ? 'Гривня' : 'Hryvnia'], ['USD', '$', lang === 'uk' ? 'Долар США' : 'US dollar'], ['EUR', '€', lang === 'uk' ? 'Євро' : 'Euro']];
   const cur = (cls = 'curx') => `<div class="${cls}" role="group" aria-label="${t.a11y.currency}">${CUR.map(([x, sym, name]) => `<button type="button" data-cur="${x}" aria-pressed="${x === 'UAH'}" aria-label="${name}" title="${name}">${sym}</button>`).join('')}</div>`;
   // Логотипи платіжних систем — файли, надані замовником; показуються без зміни кольорів і пропорцій, на білій підкладці.
