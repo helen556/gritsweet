@@ -134,10 +134,24 @@ export function upcKey() {
     const inner = /-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/.exec(dec.toString('latin1'));
     if (inner) tries.push({ key: wrap(inner[1], inner[2]), format: 'pem' });
     tries.push({ key: dec, format: 'der', type: 'pkcs8' }, { key: dec, format: 'der', type: 'pkcs1' });
+    if (/^[0-9a-fA-F\s]+$/.test(raw)) { const hx = Buffer.from(raw.replace(/\s/g, ''), 'hex'); tries.push({ key: hx, format: 'der', type: 'pkcs8' }, { key: hx, format: 'der', type: 'pkcs1' }); }
   }
   const pass = env.UPC_PRIVATE_KEY_PASS || undefined;
   for (const t of tries) { try { const k = crypto.createPrivateKey(pass ? { ...t, passphrase: pass } : t); if (k.asymmetricKeyType === 'rsa') return (upcKeyCache = k); } catch { /* наступний варіант */ } }
-  if (raw) console.error(`upc key unreadable: label=${label || 'none'} length=${raw.length} lines=${raw.split('\n').length} encrypted=${/ENCRYPTED|Proc-Type/.test(raw)}`);
+  if (raw) {
+    // Діагностика формату без розкриття вмісту: лише тип структури.
+    let kind = 'unknown';
+    try {
+      const body = (m ? m[2] : raw).replace(/\s/g, '');
+      const hex = /^[0-9a-fA-F]+$/.test(body), b64 = /^[A-Za-z0-9+/]+=*$/.test(body);
+      const der = hex ? Buffer.from(body, 'hex') : Buffer.from(body, 'base64');
+      const has = (oidHex) => der.includes(Buffer.from(oidHex, 'hex'));
+      let cert = false; try { new crypto.X509Certificate(der); cert = true; } catch { /* не сертифікат */ }
+      kind = cert ? 'x509-certificate' : has('2a864886f70d01050d') || has('2a864886f70d01050c') || has('2a864886f70d010c01') ? (has('2a864886f70d010701') ? 'pkcs12-container' : 'encrypted-private-key') : has('2a864886f70d010701') ? 'pkcs12-container' : has('2a864886f70d010101') ? 'rsa-key-structure' : der[0] === 0x30 ? 'asn1-other' : 'not-asn1';
+      kind += ` enc=${hex ? 'hex' : b64 ? 'base64' : 'mixed'} bytes=${der.length} pass=${pass ? 'set' : 'none'}`;
+    } catch { /* лишаємо unknown */ }
+    console.error(`upc key unreadable: label=${label || 'none'} length=${raw.length} lines=${raw.split('\n').length} kind=${kind}`);
+  }
   return (upcKeyCache = null);
 }
 export const upcReady = () => !!(upcMode() && env.UPC_MERCHANT_ID && env.UPC_TERMINAL_ID && env.UPC_GATEWAY_CERT && upcKey());
