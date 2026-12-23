@@ -165,7 +165,7 @@ export const products = [
     imageNote: { uk: 'На фото пляшки 200 і 500 мл. Фото тари 1 і 5 л готується.', en: 'The photos show 200 and 500 ml bottles. Photos of the 1 and 5 L sizes are on the way.' },
     defaultVariant: 'flax-500',
     variants: [
-      { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'flax-200', img: 'bottle-flax-200', sku: 'VN-FLX-U-0200', volMl: 200, label: ml(200), price: 80, wholesale: null, available: true, published: true, container: PET },
       { id: 'flax-500', img: 'bottle-flax-500', sku: 'VN-FLX-U-0500', volMl: 500, label: ml(500), price: 198, wholesale: 178.8, available: true, published: true, container: PET },
       { id: 'bflax1', sku: 'VN-FLX-U-1000', volMl: 1000, label: l(1), price: 396, wholesale: 356.4, available: true, published: true, container: PET },
       { id: 'bflax5', sku: 'VN-FLX-U-5000', volMl: 5000, label: l(5), price: 1980, wholesale: 1782, available: true, published: true, container: PET },
@@ -250,7 +250,7 @@ export const products = [
     images: ['oil-stream-gold'],
     defaultVariant: 'sesame-500',
     variants: [
-      { id: 'sesame-200', sku: 'VN-SES-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'sesame-200', sku: 'VN-SES-U-0200', volMl: 200, label: ml(200), price: 180, wholesale: null, available: true, published: true, container: PET },
       { id: 'sesame-500', sku: 'VN-SES-U-0500', volMl: 500, label: ml(500), price: 450, wholesale: 405.6, available: true, published: true, container: PET },
       { id: 'bsesame1', sku: 'VN-SES-U-1000', volMl: 1000, label: l(1), price: 900, wholesale: 810, available: true, published: true, container: PET },
       { id: 'bsesame5', sku: 'VN-SES-U-5000', volMl: 5000, label: l(5), price: 4500, wholesale: 4050, available: true, published: true, container: PET },
@@ -293,7 +293,7 @@ export const products = [
     imageNote: { uk: 'На фото пляшки 200 і 500 мл. Фото тари 1 і 5 л готується.', en: 'The photos show 200 and 500 ml bottles. Photos of the 1 and 5 L sizes are on the way.' },
     defaultVariant: 'cumin-500',
     variants: [
-      { id: 'cumin-200', sku: 'VN-BCM-U-0200', volMl: 200, label: ml(200), price: null, wholesale: null, available: true, published: true, container: PET },
+      { id: 'cumin-200', sku: 'VN-BCM-U-0200', volMl: 200, label: ml(200), price: 290, wholesale: null, available: true, published: true, container: PET },
       { id: 'cumin-500', img: 'bottle-cumin-500', sku: 'VN-BCM-U-0500', volMl: 500, label: ml(500), price: 720, wholesale: 648, available: true, published: true, container: PET },
       { id: 'bcumin1', sku: 'VN-BCM-U-1000', volMl: 1000, label: l(1), price: 1440, wholesale: 1296, available: true, published: true, container: PET },
       { id: 'bcumin5', sku: 'VN-BCM-U-5000', volMl: 5000, label: l(5), price: 7200, wholesale: 6480, available: true, published: true, container: PET },
