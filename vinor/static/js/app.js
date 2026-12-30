@@ -209,7 +209,7 @@
   }
 
   /* ── Оформлення замовлення ── */
-  var cfg = { card: false, np: false, providers: [] }, PROV = { upc: 'OTP Bank', portmone: 'Portmone' };
+  var cfg = { card: false, np: false, providers: [] }, PROV = { novapay: 'NovaPay', upc: 'OTP Bank', portmone: 'Portmone' };
   function isCard(m) { return String(m).indexOf('card') === 0; }
   function methodName(m) { return isCard(m) ? T.st.card + (PROV[String(m).slice(5)] && cfg.providers.length > 1 ? ' — ' + PROV[String(m).slice(5)] : '') : T.st.invoice; }
   function renderCheckout() {
@@ -247,7 +247,7 @@
     }
     form.addEventListener('change', function () { sync(); saveDraft(); });
     form.addEventListener('input', function (e) { saveDraft(); if (e.target.getAttribute('aria-invalid')) clearErr(e.target); });
-    api('config').then(function (j) { cfg.card = !!j.card; cfg.np = !!j.np; cfg.providers = cfg.card ? (j.providers || []) : []; if (cfg.card) { $$('[data-prov]', form).forEach(function (l) { var sec = PROV[l.dataset.prov]; if (cfg.providers.length > 1) $('[data-card-title]', l).textContent = T.st.card + ' — ' + sec; var ways = 'Visa, Mastercard' + (l.dataset.prov === 'upc' && j.wallets ? ', Apple Pay, Google Pay' : ''); $('[data-card-hint]', l).textContent = uk ? ways + ' — на захищеній сторінці ' + sec : ways + ' — on the secure ' + sec + ' page'; }); if (form.elements.ctype.value !== 'company' && (!draft.payment || isCard(draft.payment))) { var want = $('input[name="payment"][value="' + (cfg.providers.indexOf(String(draft.payment).slice(5)) > -1 ? draft.payment : 'card-' + cfg.providers[0]) + '"]', form); if (want) { want.disabled = false; want.checked = true; } } } sync(); }).catch(sync);
+    api('config').then(function (j) { cfg.card = !!j.card; cfg.np = !!j.np; cfg.providers = cfg.card ? (j.providers || []) : []; if (cfg.card) { $$('[data-prov]', form).forEach(function (l) { var sec = PROV[l.dataset.prov]; if (cfg.providers.length > 1) $('[data-card-title]', l).textContent = T.st.card + ' — ' + sec; var ways = 'Visa, Mastercard' + (l.dataset.prov !== 'portmone' && j.wallets ? ', Apple Pay, Google Pay' : ''); $('[data-card-hint]', l).textContent = uk ? ways + ' — на захищеній сторінці ' + sec : ways + ' — on the secure ' + sec + ' page'; }); if (form.elements.ctype.value !== 'company' && (!draft.payment || isCard(draft.payment))) { var want = $('input[name="payment"][value="' + (cfg.providers.indexOf(String(draft.payment).slice(5)) > -1 ? draft.payment : 'card-' + cfg.providers[0]) + '"]', form); if (want) { want.disabled = false; want.checked = true; } } } sync(); }).catch(sync);
     sync();
     if (lines().length) track('begin_checkout', { value: total(), currency: 'UAH' });
 
@@ -283,6 +283,7 @@
           track('order_placed', { transaction_id: j.number, value: j.total, currency: 'UAH' });
           cart = {}; store.set('vinor-cart', cart); try { sessionStorage.removeItem('vinor-co'); } catch (e2) {}
           if (j.pay) return submitPay(j.pay);
+          if (j.payLater) { location.href = VN.base + '/payment/result/?n=' + encodeURIComponent(j.number) + '&k=' + encodeURIComponent(j.token); return; }
           location.href = VN.base + '/order/?n=' + encodeURIComponent(j.number) + '&k=' + encodeURIComponent(j.token);
           return;
         }
@@ -308,6 +309,7 @@
   })();
 
   function submitPay(pay) {
+    if (pay.url) { location.href = pay.url; return; }
     var f = document.createElement('form'); f.method = 'POST'; f.action = pay.action; f.style.display = 'none';
     Object.keys(pay.fields).forEach(function (k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = pay.fields[k]; f.appendChild(i); });
     document.body.appendChild(f); f.submit();

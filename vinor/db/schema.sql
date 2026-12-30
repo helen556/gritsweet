@@ -20,7 +20,7 @@ create table if not exists public.vinor_orders (
   delivery jsonb not null,
   payment_method text not null check (payment_method in ('card', 'invoice')),
   payment_status text not null default 'none' check (payment_status in ('none', 'pending', 'paid', 'failed', 'cancelled')),
-  payment_provider text check (payment_provider in ('upc', 'portmone')),
+  payment_provider text check (payment_provider in ('upc', 'portmone', 'novapay')),
   payment_attempt int not null default 1,
   payment_data jsonb,
   paid_at timestamptz,

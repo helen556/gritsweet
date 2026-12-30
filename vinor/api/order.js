@@ -39,7 +39,8 @@ export default async function handler(req, res) {
       payment === 'card' ? null : sendOrderMail(order),
     ]);
     const out = { ok: true, number: order.number, token: order.token, total: priced.total };
-    if (payment === 'card') out.pay = payForm(order, lang, origin(req));
+    // Якщо платіжний сервіс тимчасово не відповів, замовлення вже збережене: покупець потрапить на сторінку результату з кнопкою «Оплатити ще раз».
+    if (payment === 'card') { try { out.pay = await payForm(order, lang, origin(req)); } catch (e) { console.error('order pay', e.message); out.payLater = true; } }
     send(res, 200, out);
   } catch (e) {
     console.error('order', e.message);

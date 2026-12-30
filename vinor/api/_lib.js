@@ -4,6 +4,8 @@ import { variantIndex, isPurchasable, priceCart } from '../src/catalog.mjs';
 import { sendMail } from './_mail.js';
 import { sendOrderMail } from './_receipt.js';
 import { applySettings, paymentFlags } from '../src/settings.mjs';
+import { novapayReady, novapayPay } from './_novapay.js';
+export { novapayReady, novapayMode, novapayApply, novapayVerify } from './_novapay.js';
 export { sendOrderMail };
 
 export const env = process.env;
@@ -259,11 +261,14 @@ export async function upcApply(b) {
 /* ── Оплата карткою: провайдер. UPC має пріоритет, Portmone — якщо налаштовано лише його. ── */
 /* ── Оплата карткою: два провайдери поруч. Покупець обирає під час оформлення; вибір зберігається в замовленні. ── */
 // Оплату карткою можна тимчасово вимкнути в адмінці; платежі, що вже в дорозі, шлюз однаково підтвердить.
-export const cardProviders = () => (paymentFlags().card ? [upcReady() && 'upc', portmoneReady() && 'portmone'].filter(Boolean) : []);
+// NovaPay замінює OTP Bank / Portmone: щойно NovaPay налаштовано, нові оплати йдуть лише через нього.
+// Платежі OTP, які покупці вже почали, шлюз однаково підтвердить (upcApply від цього списку не залежить).
+export const cardProviders = () => (!paymentFlags().card ? [] : novapayReady() ? ['novapay'] : [upcReady() && 'upc', portmoneReady() && 'portmone'].filter(Boolean));
 export const cardReady = () => cardProviders().length > 0;
-export const PROVIDER_NAME = { upc: 'OTP Bank', portmone: 'Portmone' };
+export const PROVIDER_NAME = { novapay: 'NovaPay', upc: 'OTP Bank', portmone: 'Portmone' };
 export const providerOf = (order) => order.payment_provider || (order.payment_method === 'card' ? 'portmone' : '');
-export const payForm = (order, lang, base) => (providerOf(order) === 'upc' ? upcForm(order, lang) : portmoneForm(order, lang, base));
+// Дані для переходу на платіжну сторінку: NovaPay — готове посилання (url), OTP / Portmone — форма (action + fields).
+export const payForm = async (order, lang, base) => (providerOf(order) === 'novapay' ? novapayPay(order, lang, base) : providerOf(order) === 'upc' ? upcForm(order, lang) : portmoneForm(order, lang, base));
 
 /* ── Сповіщення менеджеру (Telegram) та лист покупцеві (Resend) — якщо налаштовано ── */
 export async function notifyManager(text) {

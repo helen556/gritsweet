@@ -1,7 +1,8 @@
 // Статус замовлення для сторінок результату. Portmone: статус звіряється запитом на сервері.
 // UPC: статус змінює лише підписане сповіщення шлюзу (api/upc-notify), тут він тільки читається.
-import { send, rpc, ensureSettings, clean, publicOrder, providerOf, portmoneReady, portmoneStatus, notifyManager, sendOrderMail } from './_lib.js';
+import { send, rpc, ensureSettings, novapayApply, clean, publicOrder, providerOf, portmoneReady, portmoneStatus, notifyManager, sendOrderMail } from './_lib.js';
 export async function refreshPayment(order, hint) {
+  if (order.payment_method === 'card' && providerOf(order) === 'novapay') return order.payment_status === 'paid' ? order : novapayApply(order, null, hint);
   if (order.payment_method !== 'card' || order.payment_status === 'paid' || providerOf(order) !== 'portmone' || !portmoneReady()) return order;
   const st = await portmoneStatus(order);
   let next = st.status;

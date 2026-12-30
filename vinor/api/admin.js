@@ -2,7 +2,7 @@
 // Вхід — одноразовий код на e-mail зі списку адміністраторів (паролів немає). Сесія — підписана cookie (HttpOnly, Secure, SameSite=Strict).
 // Кожен запит наново перевіряє, що e-mail досі є в списку адміністраторів, тож видалений адміністратор втрачає доступ одразу.
 import crypto from 'node:crypto';
-import { send, readBody, clean, rpc, env, storageReady, ensureSettings, ipHash, sendOrderMail, mailReady, upcReady, upcMode, portmoneReady } from './_lib.js';
+import { send, readBody, clean, rpc, env, storageReady, ensureSettings, ipHash, sendOrderMail, mailReady, upcReady, upcMode, portmoneReady, novapayReady, novapayMode } from './_lib.js';
 import { sendMail } from './_mail.js';
 import { site } from '../src/site.mjs';
 import { sanitizeSettings, effectiveSettings } from '../src/settings.mjs';
@@ -121,7 +121,7 @@ export default async function handler(req, res) {
       const s = (await ensureSettings(true)) || {};
       return send(res, 200, {
         ok: true, email: me, settings: effectiveSettings(),
-        meta: { v: s.v || 0, updatedAt: s.updatedAt || null, updatedBy: s.updatedBy || null, env: env.VERCEL_ENV || 'local', autoPublish: env.VERCEL_ENV === 'production' && !!env.VERCEL_TOKEN, mail: mailReady(), upc: upcReady() ? upcMode() : '', portmone: portmoneReady(), telegram: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), np: !!env.NP_API_KEY, walletsEnv: env.UPC_WALLETS === '1' },
+        meta: { v: s.v || 0, updatedAt: s.updatedAt || null, updatedBy: s.updatedBy || null, env: env.VERCEL_ENV || 'local', autoPublish: env.VERCEL_ENV === 'production' && !!env.VERCEL_TOKEN, mail: mailReady(), novapay: novapayReady() ? novapayMode() : '', upc: upcReady() ? upcMode() : '', portmone: portmoneReady(), telegram: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), np: !!env.NP_API_KEY, walletsEnv: env.UPC_WALLETS === '1' },
         stats: await rpc('vinor_admin_stats', A),
       });
     }

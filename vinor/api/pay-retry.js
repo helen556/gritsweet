@@ -12,6 +12,6 @@ export default async function handler(req, res) {
     order = await refreshPayment(order);
     if (order.payment_status === 'paid') return send(res, 409, { ok: false, code: 'paid' });
     order = await rpc('vinor_new_attempt', { p_number: n, p_token: k });
-    send(res, 200, { ok: true, pay: payForm(order, lang, origin(req)) });
+    send(res, 200, { ok: true, pay: await payForm(order, lang, origin(req)) });
   } catch (e) { console.error('pay-retry', e.message); send(res, 500, { ok: false }); }
 }

@@ -5,7 +5,7 @@ import { sendMail } from './_mail.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const DELIVERY = { uk: { np_branch: '«Нова пошта» — відділення', np_locker: '«Нова пошта» — поштомат', np_courier: '«Нова пошта» — кур’єр за адресою', other: 'Інший спосіб (погоджується з менеджером)' }, en: { np_branch: 'Nova Poshta — branch', np_locker: 'Nova Poshta — parcel locker', np_courier: 'Nova Poshta — courier to address', other: 'Another method (agreed with the manager)' } };
-const PROVIDER = { upc: 'OTP Bank', portmone: 'Portmone' };
+const PROVIDER = { novapay: 'NovaPay', upc: 'OTP Bank', portmone: 'Portmone' };
 
 export function receiptParts(order) {
   const uk = order.lang !== 'en', T = (a, b) => (uk ? a : b);
