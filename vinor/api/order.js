@@ -1,5 +1,5 @@
 // Створення замовлення. Ціни, наявність і сума перевіряються на сервері; замовлення зберігається в базі.
-import { send, readBody, clean, rpc, priceItems, token, ipHash, origin, cardProviders, PROVIDER_NAME, payForm, notifyManager, sendOrderMail } from './_lib.js';
+import { send, readBody, clean, rpc, ensureSettings, priceItems, token, ipHash, origin, cardProviders, PROVIDER_NAME, payForm, notifyManager, sendOrderMail } from './_lib.js';
 
 const DELIVERY = { np_branch: 'Нова пошта — відділення', np_locker: 'Нова пошта — поштомат', np_courier: 'Нова пошта — кур’єр', other: 'Інший спосіб (погодити)' };
 
@@ -9,6 +9,7 @@ export default async function handler(req, res) {
   try { b = await readBody(req); } catch { return send(res, 413, { ok: false, code: 'validation' }); }
   if (b.website) return send(res, 200, { ok: true, number: 'VN-000000-0000', token: 'x', total: 0 }); // бот потрапив у пастку
   const lang = b.lang === 'en' ? 'en' : 'uk';
+  await ensureSettings();
   const priced = priceItems(b.items, lang);
   if (priced.error) return send(res, priced.error === 'changed' ? 409 : 400, { ok: false, code: priced.error === 'changed' ? 'changed' : 'validation' });
   if (Math.abs(Number(b.clientTotal) - priced.total) > 0.005) return send(res, 409, { ok: false, code: 'changed' });

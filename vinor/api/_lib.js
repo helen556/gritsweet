@@ -3,10 +3,10 @@ import crypto from 'node:crypto';
 import { variantIndex, isPurchasable, priceCart } from '../src/catalog.mjs';
 import { sendMail } from './_mail.js';
 import { sendOrderMail } from './_receipt.js';
+import { applySettings, paymentFlags } from '../src/settings.mjs';
 export { sendOrderMail };
 
 export const env = process.env;
-export const INDEX = variantIndex();
 
 export function send(res, status, body, headers = {}) {
   res.statusCode = status;
@@ -48,11 +48,30 @@ export async function rpc(fn, args) {
   return text ? JSON.parse(text) : null;
 }
 
+/* ── Налаштування з адмінки (ціни, наявність, контакти, вимикач оплати карткою).
+   Читаються з бази й накладаються на каталог; кеш у пам’яті функції — 15 секунд.
+   Якщо база тимчасово недоступна, лишаються останні застосовані значення. ── */
+let settingsCache = { at: 0, value: null };
+export async function ensureSettings(force = false) {
+  if (!storageReady()) return null;
+  if (!force && Date.now() - settingsCache.at < 15000) return settingsCache.value;
+  try {
+    const s = (await rpc('vinor_settings_get', {})) || {};
+    applySettings(s);
+    settingsCache = { at: Date.now(), value: s };
+  } catch (e) {
+    console.error('settings', e.message);
+    settingsCache = { at: Date.now() - 10000, value: settingsCache.value };
+  }
+  return settingsCache.value;
+}
+
 /* ── Серверна перевірка кошика: ціни та наявність беруться ЛИШЕ з каталогу на сервері ── */
 export function priceItems(items, lang) {
   if (!Array.isArray(items) || !items.length || items.length > 60) return { error: 'empty' };
   const picked = [];
   const seen = new Set();
+  const INDEX = variantIndex();
   for (const it of items) {
     const v = INDEX[String(it?.id)];
     const qty = Number(it?.qty);
@@ -198,6 +217,7 @@ export function upcVerify(b) {
 // Застосування підписаного результату транзакції до замовлення. Єдине місце, де замовлення стає оплаченим через UPC.
 // Повертає { action: 'approve' | 'reverse', reason, order }.
 export async function upcApply(b) {
+  await ensureSettings();
   if (!upcReady()) return { action: 'reverse', reason: 'not configured' };
   if (!upcVerify(b)) return { action: 'reverse', reason: 'bad signature' };
   if (String(b.MerchantID) !== env.UPC_MERCHANT_ID || String(b.TerminalID) !== env.UPC_TERMINAL_ID) return { action: 'reverse', reason: 'merchant mismatch' };
@@ -238,7 +258,8 @@ export async function upcApply(b) {
 
 /* ── Оплата карткою: провайдер. UPC має пріоритет, Portmone — якщо налаштовано лише його. ── */
 /* ── Оплата карткою: два провайдери поруч. Покупець обирає під час оформлення; вибір зберігається в замовленні. ── */
-export const cardProviders = () => [upcReady() && 'upc', portmoneReady() && 'portmone'].filter(Boolean);
+// Оплату карткою можна тимчасово вимкнути в адмінці; платежі, що вже в дорозі, шлюз однаково підтвердить.
+export const cardProviders = () => (paymentFlags().card ? [upcReady() && 'upc', portmoneReady() && 'portmone'].filter(Boolean) : []);
 export const cardReady = () => cardProviders().length > 0;
 export const PROVIDER_NAME = { upc: 'OTP Bank', portmone: 'Portmone' };
 export const providerOf = (order) => order.payment_provider || (order.payment_method === 'card' ? 'portmone' : '');

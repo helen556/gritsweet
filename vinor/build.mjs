@@ -8,6 +8,23 @@ import { WHOLESALE_MIN_ML, products, variantIndex, isPurchasable, publishedVaria
 import { ui } from './src/ui.mjs';
 import { buildPages } from './src/pages.mjs';
 
+import { applySettings } from './src/settings.mjs';
+
+// Налаштування з адмінки (ціни, наявність, контакти тощо) читаються з бази перед збиранням сторінок.
+// Якщо база налаштована, але недоступна — збірка зупиняється (на сайті лишається попередня версія),
+// щоб ціни не відкотилися до значень із коду. Локально, без змінних середовища, беруться значення з коду.
+let SETTINGS = {};
+{
+  const e = process.env;
+  if (e.SUPABASE_URL && e.SUPABASE_KEY && e.VINOR_DB_SECRET) {
+    const r = await fetch(`${e.SUPABASE_URL}/rest/v1/rpc/vinor_settings_get`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: e.SUPABASE_KEY, Authorization: `Bearer ${e.SUPABASE_KEY}` }, body: JSON.stringify({ p_secret: e.VINOR_DB_SECRET }), signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`Cannot load admin settings: ${r.status}`);
+    SETTINGS = (await r.json()) || {};
+    console.log(`Admin settings: version ${SETTINGS.v || 0}`);
+  } else console.log('Admin settings: database is not configured, using values from code');
+  applySettings(SETTINGS);
+}
+
 const root = dirname(fileURLToPath(import.meta.url));
 const out = join(root, 'dist');
 const dims = JSON.parse(readFileSync(join(root, 'src/images.json'), 'utf8'));
@@ -231,6 +248,9 @@ ${items.join('\n')}
   console.log(`Merchant feed: ${items.length} items`);
 }
 
+// Версія налаштувань, з якою зібрано сайт: адмінка звіряє її, щоб показати, чи зміни вже на сайті.
+writeFileSync(join(out, 'version.json'), JSON.stringify({ v: SETTINGS.v || 0, built: new Date().toISOString() }));
+
 // sitemap.xml і robots.txt
 const paths = [...new Set(urls.map((x) => x.path))];
 const sm = `<?xml version="1.0" encoding="UTF-8"?>
@@ -238,5 +258,5 @@ const sm = `<?xml version="1.0" encoding="UTF-8"?>
 ${paths.flatMap((p) => ['', '/en'].map((pre) => `<url><loc>${site.origin}${pre}${p}</loc><xhtml:link rel="alternate" hreflang="uk" href="${site.origin}${p}"/><xhtml:link rel="alternate" hreflang="en" href="${site.origin}/en${p}"/></url>`)).join('\n')}
 </urlset>`;
 writeFileSync(join(out, 'sitemap.xml'), sm);
-writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart/\nDisallow: /checkout/\nDisallow: /order/\nDisallow: /payment/result/\nDisallow: /en/cart/\nDisallow: /en/checkout/\nDisallow: /en/order/\nDisallow: /en/payment/result/\n\nSitemap: ${site.origin}/sitemap.xml\n`);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /checkout/\nDisallow: /order/\nDisallow: /payment/result/\nDisallow: /en/cart/\nDisallow: /en/checkout/\nDisallow: /en/order/\nDisallow: /en/payment/result/\n\nSitemap: ${site.origin}/sitemap.xml\n`);
 console.log(`VINOR build: ${urls.length} indexable pages, ${paths.length} paths × 2 languages → dist/`);

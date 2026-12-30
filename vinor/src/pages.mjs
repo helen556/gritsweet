@@ -5,9 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { products, categories, oilNames, processingNames, publishedVariants, productCategories, isPurchasable, TU, IMAGE_BG, imageFit } from './catalog.mjs';
 import { seeds } from './seeds.mjs';
 import { OFFER_DATE, exportOffers, offerDocs, requestKinds } from './commerce.mjs';
+import { site as liveSite } from './site.mjs';
+import { BASE, formatPhone } from './settings.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const legal = (name, lang) => readFileSync(join(here, 'legal', `${name}.${lang}.html`), 'utf8');
+// Юридичні тексти містять контакти; якщо їх змінено в адмінці — підставляємо актуальні (сам текст не змінюється).
+const legal = (name, lang) => {
+  let h = readFileSync(join(here, 'legal', `${name}.${lang}.html`), 'utf8');
+  const b = BASE.contacts, href = (x) => formatPhone(x).href;
+  for (const [from, to] of [[b.phone, liveSite.phone], [b.phone2, liveSite.phone2], [href(b.phone), liveSite.phoneHref], [href(b.phone2), liveSite.phone2Href], [b.email, liveSite.email]]) if (from !== to) h = h.split(from).join(to);
+  return h;
+};
 
 export function buildPages(c) {
   const { lang, t, u, L, img, pimg, money, esc, site, cur, pays } = c;

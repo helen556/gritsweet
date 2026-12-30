@@ -68,7 +68,7 @@
     if (rates) return Promise.resolve(rates);
     var today = new Date().toISOString().slice(0, 10), cached = store.get('vinor-rates', null);
     if (cached && cached.day === today) { rates = cached; return Promise.resolve(rates); }
-    return api('rates').then(function (j) { if (j.ok && j.USD && j.EUR) { rates = { USD: j.USD, EUR: j.EUR, date: j.date, day: today }; store.set('vinor-rates', rates); } else if (cached) rates = cached; return rates; }).catch(function () { if (cached) rates = cached; return rates; });
+    return api('config?x=rates').then(function (j) { if (j.ok && j.USD && j.EUR) { rates = { USD: j.USD, EUR: j.EUR, date: j.date, day: today }; store.set('vinor-rates', rates); } else if (cached) rates = cached; return rates; }).catch(function () { if (cached) rates = cached; return rates; });
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-cur]'); if (b) setCur(b.dataset.cur); });
 
