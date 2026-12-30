@@ -23,6 +23,8 @@ export const site = {
   // Instagram тимчасово прихований на час перевірки сайту платіжними сервісами (вимога: без посилань на інші сайти).
   // Щоб повернути — поставте showInstagram: true.
   showInstagram: false,
+  // Portmone тимчасово прибрано з сайту (логотип і спосіб оплати). Щоб повернути — поставте showPortmone: true.
+  showPortmone: false,
   instagram: 'https://www.instagram.com/vinor_oil',
   instagramName: '@vinor_oil',
   hours: null, // графік роботи не надано — блок не показується, доки не заповнено

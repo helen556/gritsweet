@@ -4,6 +4,7 @@ import { variantIndex, isPurchasable, priceCart } from '../src/catalog.mjs';
 import { sendMail } from './_mail.js';
 import { sendOrderMail } from './_receipt.js';
 import { applySettings, paymentFlags } from '../src/settings.mjs';
+import { site } from '../src/site.mjs';
 import { novapayReady, novapayPay } from './_novapay.js';
 export { novapayReady, novapayMode, novapayApply, novapayVerify } from './_novapay.js';
 export { sendOrderMail };
@@ -89,7 +90,7 @@ export function priceItems(items, lang) {
 }
 
 /* ── Portmone ── */
-export const portmoneReady = () => !!(env.PORTMONE_PAYEE_ID && env.PORTMONE_LOGIN && env.PORTMONE_PASSWORD && env.PORTMONE_KEY);
+export const portmoneReady = () => !!(site.showPortmone && env.PORTMONE_PAYEE_ID && env.PORTMONE_LOGIN && env.PORTMONE_PASSWORD && env.PORTMONE_KEY);
 const GATEWAY = 'https://www.portmone.com.ua/gateway/';
 const amount = (n) => Number(n).toFixed(2);
 
