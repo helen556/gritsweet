@@ -247,7 +247,7 @@ export const products = [
       en: ['Cucumber salad', 'Rice noodles', 'Hummus', 'Roasted aubergine'],
     },
     storage: STORAGE,
-    images: ['oil-stream-gold'],
+    images: ['seed-sesame', 'oil-stream-gold'],
     defaultVariant: 'sesame-500',
     variants: [
       { id: 'sesame-200', sku: 'VN-SES-U-0200', volMl: 200, label: ml(200), price: 180, wholesale: null, available: true, published: true, container: PET },

@@ -61,10 +61,10 @@ export const seeds = [
     store: { uk: 'У темному прохолодному місці, щільно закритою.', en: 'In a cool, dark place, tightly closed.' },
   },
   {
-    id: 'sesame', accent: '#D8BE8A', image: null,
+    id: 'sesame', accent: '#D8BE8A', image: 'seed-sesame',
     name: { uk: 'Кунжут', en: 'Sesame' },
     latin: { uk: 'Sesamum indicum', en: 'Sesamum indicum' },
-    alt: { uk: 'Насіння кунжуту', en: 'Sesame seeds' },
+    alt: { uk: 'Насіння кунжуту з дерев’яною ложкою', en: 'Sesame seeds with a wooden spoon' },
     accentText: { uk: 'Природні лігнани, зокрема сезамін, та горіховий аромат', en: 'Natural lignans, including sesamin, and a nutty aroma' },
     origin: {
       uk: 'Кунжут належить до найдавніших олійних культур: його тисячоліттями вирощують в Азії та Африці. Кунжутна олія — основа багатьох кухонь від Близького Сходу до Східної Азії.',
